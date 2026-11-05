@@ -1,2 +1,7 @@
 [build]
   publish = "us_neural_site"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>US Neural — Governed Execution &amp; Semantic Routing for AI Agents</title>
+  <meta name="description" content="Local-first infrastructure for Anthropic MCP and Claude workflows. Combining the Mycelium semantic edge router with MAC desktop coordinator.">
+  <link rel="canonical" href="https://us-neural.me">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/us_neural_icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Custom Interactive Industrial Cursor -->
+  <div class="custom-cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="custom-cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Ambient Atmospheric Color Glows for Glassmorphic Depth -->
+  <div class="ambient-glow glow-cyan" aria-hidden="true"></div>
+  <div class="ambient-glow glow-violet" aria-hidden="true"></div>
+  <div class="ambient-glow glow-emerald" aria-hidden="true"></div>
+  <div class="ambient-glow glow-amber" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <div class="brand-wrap">
+        <a href="#" class="brand-logo" aria-label="US Neural Home">
+          <img src="assets/us_neural_icon.png" alt="US Neural Monogram" class="brand-logo-img">
+          <span class="brand-title">US NEURAL</span>
+        </a>
+        <span class="domain-badge">us-neural.me</span>
+      </div>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#mac" class="nav-link">MAC Runtime</a></li>
+          <li><a href="#protocol" class="nav-link">Mycelium Fabric</a></li>
+          <li><a href="#benchmarks" class="nav-link">Benchmarks</a></li>
+          <li><a href="#security" class="nav-link">Verification</a></li>
+          <li><a href="https://github.com/udaysaai/mycelium" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub</a></li>
+        </ul>
+      </nav>
+
+      <a href="download.html" class="nav-cta-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="cta-text-full">Download MAC v0.7</span>
+        <span class="cta-text-short">Download</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-pill">
+          <span class="hero-pill-dot"></span>
+          <span>Local-First Infrastructure for Anthropic MCP &amp; Claude Workflows</span>
+        </div>
+
+        <h1 class="hero-headline">
+          Governed Execution &amp; <span class="gradient-text-cyan">Sub-10ms Tool Routing</span> for Autonomous AI Agents.
+        </h1>
+
+        <p class="hero-subheadline">
+          US Neural builds high-assurance local infrastructure for Anthropic MCP and Claude workflows: pairing a kernel-bounded execution enclave (<strong>MAC</strong>) with a sub-10ms semantic routing mesh (<strong>Mycelium</strong>).
+        </p>
+
+        <div class="hero-actions">
+          <a href="download.html" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download MAC Desktop (.exe)</span>
+          </a>
+
+          <div class="cli-pill-wrap">
+            <span class="cli-prefix">$</span>
+            <span class="cli-text" id="cli-cmd">pip install mycelium-agents</span>
+            <button class="cli-copy-btn" id="cli-copy" aria-label="Copy install command">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="cli-copy-label">Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Telemetry Strip -->
+        <div class="telemetry-strip">
+          <div class="telemetry-cell">
+            <div class="telemetry-label">Intent Discovery Latency</div>
+            <div class="telemetry-val">
+              <span class="telemetry-dot cyan"></span>
+              <span>9.56 ms cold / 0.08 ms warm</span>
+            </div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="telemetry-label">OS Sandboxing Boundary</div>
+            <div class="telemetry-val">
+              <span class="telemetry-dot violet"></span>
+              <span>Windows Job Object (512 MB)</span>
+            </div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="telemetry-label">Ledger Balance Math</div>
+            <div class="telemetry-val">
+              <span class="telemetry-dot emerald"></span>
+              <span>decimal.Decimal 0-drift</span>
+            </div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="telemetry-label">Automated Verification</div>
+            <div class="telemetry-val">
+              <span class="telemetry-dot amber"></span>
+              <span>199 / 199 tests passing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layer 01: MAC Execution Plane & Deterministic Runtime -->
+    <section class="section" id="mac">
+      <div class="container">
+        <span class="section-tag tag-mac"><span class="telemetry-dot violet"></span>Layer 01 // Execution Plane &bull; MAC Governed Runtime</span>
+        <h2 class="section-title">MAC: <span class="gradient-text-violet">Deterministic Governor</span> for Autonomous Desktop Workflows</h2>
+        <p class="section-subtitle">
+          Built for enterprise and public-sector operations where hallucinations, rogue tool executions, and unverified data writes are unacceptable failure modes.
+        </p>
+
+        <!-- 4 Architecture Pillars -->
+        <div class="arch-grid">
+          <div class="arch-card card-accent-violet">
+            <div class="arch-num">01 / ARCHITECTURE</div>
+            <h3 class="arch-card-title">Split-Process OS Boundary</h3>
+            <p class="arch-card-desc">
+              Decouples high-privilege orchestration from agent execution. A Supervisor process controls the Policy Engine and SQLite WAL hash-chained state store, while the untrusted worker executes inside a restricted Low-Integrity Windows Job Object capped at 512 MB.
+            </p>
+            <ul class="arch-tech-list">
+              <li class="arch-badge">Job Object Cap: 512 MB</li>
+              <li class="arch-badge">Low-Integrity Token</li>
+              <li class="arch-badge">SQLite WAL Log</li>
+            </ul>
+          </div>
+
+          <div class="arch-card card-accent-amber">
+            <div class="arch-num">02 / ACCESS CONTROL</div>
+            <h3 class="arch-card-title">Tiered Capability Gate (T0 / T1 / T2)</h3>
+            <p class="arch-card-desc">
+              Restricts tool invocation by risk level. T0 read probes run immediately. T1 idempotent writes are rate-metered. T2 mutating calls require one-shot HMAC tokens cryptographically bound to the SHA-256 digest of the exact call parameters.
+            </p>
+            <ul class="arch-tech-list">
+              <li class="arch-badge">HMAC-SHA256 Token</li>
+              <li class="arch-badge">One-Shot Nonce</li>
+              <li class="arch-badge">Parameter Digest</li>
+            </ul>
+          </div>
+
+          <div class="arch-card card-accent-emerald">
+            <div class="arch-num">03 / VERIFICATION</div>
+            <h3 class="arch-card-title">Out-of-Band Verifier</h3>
+            <p class="arch-card-desc">
+              An independent, post-execution validation harness. Verifies input hash conservation, exact financial balance equations, row conservation, and non-empty outputs before any task state transitions to DONE.
+            </p>
+            <ul class="arch-tech-list">
+              <li class="arch-badge">&sum; Credit &minus; &sum; Debit &equiv; 0</li>
+              <li class="arch-badge">Byte Hash Conservation</li>
+              <li class="arch-badge">Row Count Check</li>
+            </ul>
+          </div>
+
+          <div class="arch-card card-accent-cyan">
+            <div class="arch-num">04 / APPLICATION</div>
+            <h3 class="arch-card-title">Public-Sector Financial Reconciliation</h3>
+            <p class="arch-card-desc">
+              A specialized engine for complex regional administration ledgers. Handles Marathi/Hindi/Devanagari tabular entries, UTR and cheque number matching, bounded subset-sum resolution for split disbursements, and automated PII redaction.
+            </p>
+            <ul class="arch-tech-list">
+              <li class="arch-badge">Devanagari Parser</li>
+              <li class="arch-badge">Subset-Sum Engine</li>
+              <li class="arch-badge">Aadhaar/PII Redactor</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- MAC Reconciliation Review UI Mockup -->
+        <div class="mac-mockup-wrapper">
+          <div class="mac-window-bar">
+            <div class="mac-window-controls">
+              <span class="mac-dot close"></span>
+              <span class="mac-dot min"></span>
+              <span class="mac-dot max"></span>
+            </div>
+            <div class="mac-window-title">
+              <span>MAC Review Environment &bull; Synthetic Adarshgaon Dataset &bull; Session: mac-2026-recon-7f3c</span>
+            </div>
+            <span class="mac-status-pill">Verifier: Verified</span>
+          </div>
+
+          <div class="mac-body">
+            <!-- 5 Gram Panchayat Cards -->
+            <div class="gp-summary-grid">
+              <div class="gp-card">
+                <div class="gp-header">
+                  <span class="gp-name">Adarshgaon Khurd</span>
+                  <span class="gp-code">GP-41302</span>
+                </div>
+                <div class="gp-amount">&#8377;42,50,000.00</div>
+                <div class="gp-footer">
+                  <span>148 Matched</span>
+                  <span class="status-tag ok">Reconciled</span>
+                </div>
+              </div>
+
+              <div class="gp-card has-exception">
+                <div class="gp-header">
+                  <span class="gp-name">Pimpalgaon Tarf</span>
+                  <span class="gp-code">GP-41308</span>
+                </div>
+                <div class="gp-amount">&#8377;38,15,400.00</div>
+                <div class="gp-footer">
+                  <span>112 Matched &bull; 1 Flag</span>
+                  <span class="status-tag warn">Review Needed</span>
+                </div>
+              </div>
+
+              <div class="gp-card">
+                <div class="gp-header">
+                  <span class="gp-name">Shindewadi Bk</span>
+                  <span class="gp-code">GP-41315</span>
+                </div>
+                <div class="gp-amount">&#8377;19,80,250.00</div>
+                <div class="gp-footer">
+                  <span>76 Matched</span>
+                  <span class="status-tag ok">Reconciled</span>
+                </div>
+              </div>
+
+              <div class="gp-card has-exception">
+                <div class="gp-header">
+                  <span class="gp-name">Navalewadi</span>
+                  <span class="gp-code">GP-41322</span>
+                </div>
+                <div class="gp-amount">&#8377;64,90,100.00</div>
+                <div class="gp-footer">
+                  <span>204 Matched &bull; 2 Exc</span>
+                  <span class="status-tag action">Action Required</span>
+                </div>
+              </div>
+
+              <div class="gp-card">
+                <div class="gp-header">
+                  <span class="gp-name">Karegaon Pathar</span>
+                  <span class="gp-code">GP-41329</span>
+                </div>
+                <div class="gp-amount">&#8377;27,30,000.00</div>
+                <div class="gp-footer">
+                  <span>91 Matched</span>
+                  <span class="status-tag ok">Reconciled</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Table Filter Toolbar -->
+            <div class="table-filter-bar">
+              <div class="filter-btn-group">
+                <button class="filter-btn active" data-filter="all">All Records (631)</button>
+                <button class="filter-btn" data-filter="matched">Matched (628)</button>
+                <button class="filter-btn" data-filter="exception">Exceptions (3)</button>
+              </div>
+              <div class="table-filter-meta">
+                <span>Precision: </span><code class="col-mono">decimal.Decimal(128-bit)</code> &bull; <span>Variance tolerance: </span><code class="col-mono">&#8377;0.00</code>
+              </div>
+            </div>
+
+            <!-- Reconciliation Review Table -->
+            <div class="table-responsive">
+              <table class="recon-table" id="recon-table">
+                <thead>
+                  <tr>
+                    <th>Panchayat &amp; Scheme</th>
+                    <th>Cashbook Ref (रोखवही)</th>
+                    <th>Bank Statement Ref</th>
+                    <th>Computed Decimal Amount</th>
+                    <th>Variance</th>
+                    <th>Verification Rule</th>
+                    <th>Review Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-type="exception" id="row-exc-1">
+                    <td><strong>Pimpalgaon Tarf</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">15th Finance Commission</span></td>
+                    <td class="col-mono">CB-2026-0814<br><span style="font-size:0.7rem;color:var(--text-muted)">14-Aug-2026</span></td>
+                    <td class="col-mono">UTR9814729104<br><span style="font-size:0.7rem;color:var(--text-muted)">17-Aug-2026 (+3d)</span></td>
+                    <td class="col-amount">&#8377;1,42,850.00</td>
+                    <td class="col-warn-variance">&#8377;0.00 (Timing)</td>
+                    <td><span class="arch-badge">RULE-DATE-LAG-03</span></td>
+                    <td>
+                      <div class="row-action-btns">
+                        <button class="action-btn accept" onclick="handleRowAction('row-exc-1', 'accepted')">Accept</button>
+                        <button class="action-btn flag" onclick="handleRowAction('row-exc-1', 'flagged')">Flag</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-type="exception" id="row-exc-2">
+                    <td><strong>Navalewadi</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">Jal Jeevan Mission</span></td>
+                    <td class="col-mono">CB-2026-0922<br><span style="font-size:0.7rem;color:var(--text-muted)">22-Sep-2026</span></td>
+                    <td class="col-mono">CHQ-004819<br><span style="font-size:0.7rem;color:var(--text-muted)">Split 2 disbursements</span></td>
+                    <td class="col-amount">&#8377;4,80,000.00</td>
+                    <td class="col-warn-variance">&#8377;0.00 (Split sum)</td>
+                    <td><span class="arch-badge">RULE-SUBSET-SUM-04</span></td>
+                    <td>
+                      <div class="row-action-btns">
+                        <button class="action-btn accept" onclick="handleRowAction('row-exc-2', 'accepted')">Accept</button>
+                        <button class="action-btn flag" onclick="handleRowAction('row-exc-2', 'flagged')">Flag</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-type="exception" id="row-exc-3">
+                    <td><strong>Navalewadi</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">Gram Nidhi (ग्राम निधी)</span></td>
+                    <td class="col-mono">CB-2026-1005<br><span style="font-size:0.7rem;color:var(--text-muted)">05-Oct-2026</span></td>
+                    <td class="col-mono">NEFT-MAHB001928<br><span style="font-size:0.7rem;color:var(--text-muted)">Account Name Truncation</span></td>
+                    <td class="col-amount">&#8377;85,300.00</td>
+                    <td class="col-warn-variance">&#8377;0.00 (Fuzzy vendor)</td>
+                    <td><span class="arch-badge">RULE-PII-REDACT-01</span></td>
+                    <td>
+                      <div class="row-action-btns">
+                        <button class="action-btn accept" onclick="handleRowAction('row-exc-3', 'accepted')">Accept</button>
+                        <button class="action-btn flag" onclick="handleRowAction('row-exc-3', 'flagged')">Flag</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-type="matched">
+                    <td><strong>Adarshgaon Khurd</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">Swachh Bharat Mission</span></td>
+                    <td class="col-mono">CB-2026-0741</td>
+                    <td class="col-mono">UTR4402198421</td>
+                    <td class="col-amount">&#8377;3,12,000.00</td>
+                    <td class="col-zero-variance">&#8377;0.00</td>
+                    <td><span class="arch-badge">RULE-UTR-EXACT</span></td>
+                    <td><span class="status-tag ok">Auto-Matched</span></td>
+                  </tr>
+                  <tr data-type="matched">
+                    <td><strong>Shindewadi Bk</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">Panchayat General Fund</span></td>
+                    <td class="col-mono">CB-2026-0789</td>
+                    <td class="col-mono">UTR7719284012</td>
+                    <td class="col-amount">&#8377;87,500.00</td>
+                    <td class="col-zero-variance">&#8377;0.00</td>
+                    <td><span class="arch-badge">RULE-UTR-EXACT</span></td>
+                    <td><span class="status-tag ok">Auto-Matched</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Manifest Hash Strip -->
+            <div class="manifest-strip">
+              <div>
+                <span>Audit Manifest: </span>
+                <span class="manifest-hash-val" id="manifest-hash" title="Click to copy SHA-256">4b6d08c5e9334808c1a5d098e9b8979fcfa090b435ffea6785e78363768b75e2</span>
+              </div>
+              <div>
+                <span>Deterministic Verifier State: </span><span style="color:var(--accent-emerald-bright);font-weight:600;">PASS (Conservation Equations Balance)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layer 02: Mycelium Semantic Routing & Tool Mesh -->
+    <section class="section" id="protocol">
+      <div class="container">
+        <span class="section-tag"><span class="telemetry-dot cyan"></span>Layer 02 // Routing Fabric &bull; Mycelium Semantic Mesh</span>
+        <h2 class="section-title">Mycelium: <span class="gradient-text-cyan">Sub-10ms Tool Pre-Filtering</span> for Anthropic MCP</h2>
+        <p class="section-subtitle">
+          When Claude or an autonomous agent is provisioned with 50+ MCP tool servers or thousands of capabilities, prompt context saturates and cloud LLM function routing taxes execution by 2,000ms. Mycelium solves tool bloat directly on the edge.
+        </p>
+
+        <!-- Benchmark Comparison Table -->
+        <div class="benchmark-table-wrapper" id="benchmarks">
+          <table class="benchmark-table">
+            <thead>
+              <tr>
+                <th>Routing Architecture</th>
+                <th>Top-1 Intent Accuracy</th>
+                <th>Avg Cold Discovery Latency</th>
+                <th>P95 Latency Bound</th>
+                <th>Resource / Cost Profile</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Naive Keyword Search</strong></td>
+                <td>38.1%</td>
+                <td>46.4 ms</td>
+                <td>57.6 ms</td>
+                <td>Zero vector math &bull; Breaks on prompt drift</td>
+              </tr>
+              <tr>
+                <td><strong>BM25 Lexical Index</strong></td>
+                <td>40.4%</td>
+                <td>194.0 ms</td>
+                <td>247.2 ms</td>
+                <td>O(N) inverted index scan across 100k records</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>
+                  <strong>Mycelium Semantic Edge Router</strong>
+                  <span class="badge-winner">v0.3.0 Verified</span>
+                </td>
+                <td><strong>70.7%</strong></td>
+                <td><strong>9.56 ms</strong></td>
+                <td><strong>11.4 ms</strong></td>
+                <td>100% CPU vector-mesh &bull; $0.00 cloud inference cost</td>
+              </tr>
+              <tr>
+                <td><strong>Cloud LLM Function Router (e.g. GPT-4o)</strong></td>
+                <td>~78.0%</td>
+                <td>1,850.0 ms</td>
+                <td>2,400.0 ms</td>
+                <td>Cloud latency tax &bull; ~$0.015 per routing step</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Reconciled Harness Note -->
+        <div class="callout-box">
+          <strong>Evaluation Harness Reconciliation:</strong> Earlier exact-keyword benchmarks yielded <strong>87.4% accuracy</strong> because query prompts reused terminology identical to capability metadata. In our audited v0.3.0 evaluation across 100,000 noisy synthetic agents, queries are strictly formulated as natural language user tasks with zero keyword overlap (e.g., <em>"how much does dollar cost in rupees"</em> &rarr; Currency Agent), achieving <strong>70.7% Top-1 accuracy</strong>—a +30.3% absolute gain over BM25 (40.4%) at 1/20th the latency.
+        </div>
+
+        <!-- Code Snippet Box with Tabs -->
+        <div class="code-box-wrapper">
+          <div class="code-box-header">
+            <div class="code-tabs">
+              <button class="code-tab-btn active" data-tab="python">Python (mycelium-agents)</button>
+              <button class="code-tab-btn" data-tab="typescript">TypeScript (mycelium-js)</button>
+            </div>
+            <button class="cli-copy-btn" id="code-copy-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="code-copy-text">Copy snippet</span>
+            </button>
+          </div>
+
+          <!-- Python Tab -->
+          <pre class="code-snippet active" id="snippet-python"><code><span class="token-kw">from</span> mycelium <span class="token-kw">import</span> NetworkClient
+
+client = NetworkClient(registry_url=<span class="token-str">"http://127.0.0.1:8000"</span>, api_key=<span class="token-str">"mycelium_secret_key_2026"</span>)
+
+<span class="token-comment"># Sub-10ms semantic vector discovery across 100k indexed tools</span>
+tools = client.discover(<span class="token-str">"Convert 100 USD to Euros"</span>, limit=<span class="token-num">1</span>, semantic=<span class="token-kw">True</span>)
+<span class="token-fn">print</span>(f<span class="token-str">"Routed to: {tools[0].name} in {tools[0]._latency_ms:.2f}ms"</span>)</code></pre>
+
+          <!-- TypeScript Tab -->
+          <pre class="code-snippet" id="snippet-typescript"><code><span class="token-kw">import</span> { MyceliumClient } <span class="token-kw">from</span> <span class="token-str">'mycelium-js'</span>;
+
+<span class="token-kw">const</span> client = <span class="token-kw">new</span> MyceliumClient({ baseUrl: <span class="token-str">'http://127.0.0.1:8000/api/v1'</span> });
+
+<span class="token-comment">// Pre-filter MCP registry down to matching intent before invoking Claude</span>
+<span class="token-kw">const</span> tool = <span class="token-kw">await</span> client.discoverTool(<span class="token-str">"What is the current spot price of Bitcoin?"</span>);
+console.log(<span class="token-str">`Discovered: ${tool.name} | Confidence: ${tool._similarity_score * 100}%`</span>);</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering & Security Rigor Section -->
+    <section class="section" id="security">
+      <div class="container">
+        <span class="section-tag">Engineering Quality &bull; Security Boundary</span>
+        <h2 class="section-title"><span class="gradient-text-emerald">Formal Verification</span>, Hard OS Boundaries &amp; Adversarial Testing</h2>
+        <p class="section-subtitle">
+          US Neural avoids probabilistic guesswork for security boundaries. Every capability execution is governed by deterministic policies, hardware memory ceilings, and mutation-tested harnesses.
+        </p>
+
+        <!-- Metrics Grid -->
+        <div class="stats-grid">
+          <div class="stat-metric-card" style="border-top-color: var(--accent-emerald);">
+            <div class="stat-metric-val green">199 / 199</div>
+            <div class="stat-metric-label">Automated Pytest Suite Passing (Unit, multi-process boundary, and adversarial attack vectors W1–W9)</div>
+          </div>
+          <div class="stat-metric-card" style="border-top-color: var(--accent-cyan);">
+            <div class="stat-metric-val cyan">20 / 20</div>
+            <div class="stat-metric-label">Security Mutations Killed (100% detection rate on policy engine and HMAC bypass mutant injection)</div>
+          </div>
+          <div class="stat-metric-card" style="border-top-color: var(--accent-violet);">
+            <div class="stat-metric-val" style="color:var(--accent-violet-bright);text-shadow:0 0 20px var(--accent-violet-glow)">0.000 ms</div>
+            <div class="stat-metric-label">Ledger Drift (Deterministic 128-bit decimal.Decimal fixed-point math with zero float-rounding errors)</div>
+          </div>
+          <div class="stat-metric-card" style="border-top-color: var(--accent-amber);">
+            <div class="stat-metric-val" style="color:var(--accent-amber-bright);text-shadow:0 0 20px var(--accent-amber-glow)">0.0%</div>
+            <div class="stat-metric-label">GIL Contention Error Rate under 100 concurrent workers sustaining burst loads</div>
+          </div>
+        </div>
+
+        <!-- Rigor Detail Cards -->
+        <div class="rigor-details-grid">
+          <div class="rigor-box" style="border-top: 2px solid var(--accent-cyan-bright);">
+            <h3 class="rigor-box-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Adversarial Testing Suite (W1–W9)</span>
+            </h3>
+            <p class="rigor-box-text">
+              The worker process is subjected to 9 distinct adversarial attack vectors: path traversal attempts, forged HMAC headers, out-of-band token reuse, memory starvation probes, and unauthenticated state mutation attempts. In every scenario, the Supervisor kills or isolates the call before memory is touched.
+            </p>
+            <div class="artifact-links">
+              <a href="https://github.com/udaysaai/Mycelium_Agent_Coordinator_MAC/blob/main/THREAT_MODEL.md" target="_blank" rel="noopener noreferrer" class="artifact-link-item">
+                <span>View THREAT_MODEL.md</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+              <a href="https://github.com/udaysaai/Mycelium_Agent_Coordinator_MAC/blob/main/PHASE08_REPORT.md" target="_blank" rel="noopener noreferrer" class="artifact-link-item">
+                <span>View PHASE08_REPORT.md</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="rigor-box" style="border-top: 2px solid var(--accent-violet-bright);">
+            <h3 class="rigor-box-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span>Package Registries &amp; Distribution</span>
+            </h3>
+            <p class="rigor-box-text">
+              Both client runtimes are published under open MIT licenses with zero telemetry: Python SDK on PyPI (<code class="col-mono">mycelium-agents</code>) and Node/TypeScript SDK on npm (<code class="col-mono">mycelium-js</code>). Pre-built Windows binaries are signed and available on GitHub.
+            </p>
+            <div class="artifact-links">
+              <a href="https://pypi.org/project/mycelium-agents/" target="_blank" rel="noopener noreferrer" class="artifact-link-item">
+                <span>PyPI: mycelium-agents</span>
+              </a>
+              <a href="https://www.npmjs.com/package/mycelium-js" target="_blank" rel="noopener noreferrer" class="artifact-link-item">
+                <span>npm: mycelium-js</span>
+              </a>
+              <a href="https://github.com/udaysaai/Mycelium_Agent_Coordinator_MAC" target="_blank" rel="noopener noreferrer" class="artifact-link-item">
+                <span>GitHub: MAC Desktop</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand-col">
+          <div class="brand-wrap">
+            <div class="brand-logo">
+              <img src="assets/us_neural_icon.png" alt="US Neural Logo" class="brand-logo-img">
+              <span class="brand-title">US NEURAL</span>
+            </div>
+            <span class="domain-badge">us-neural.me</span>
+          </div>
+          <p>
+            Local-first execution governance and sub-10ms tool routing for Anthropic MCP and Claude workflows. Built in Pune, India for mission-critical and public-sector operations.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Core Systems</div>
+          <ul class="footer-list">
+            <li><a href="#mac">MAC Governed Runtime</a></li>
+            <li><a href="#protocol">Mycelium Routing Mesh</a></li>
+            <li><a href="#benchmarks">100k Benchmark Report</a></li>
+            <li><a href="download.html">Download MAC v0.7 (.exe)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Ecosystem &amp; Contact</div>
+          <ul class="footer-list">
+            <li><a href="https://pypi.org/project/mycelium-agents/" target="_blank" rel="noopener noreferrer">PyPI (mycelium-agents)</a></li>
+            <li><a href="https://www.npmjs.com/package/mycelium-js" target="_blank" rel="noopener noreferrer">npm (mycelium-js)</a></li>
+            <li><a href="https://github.com/udaysaai" target="_blank" rel="noopener noreferrer">GitHub (@udaysaai)</a></li>
+            <li><a href="mailto:uday@us-neural.me">uday@us-neural.me</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 US Neural. Built by Uday.</div>
+        <div>Domain: <a href="https://us-neural.me" style="color:var(--text-secondary)">us-neural.me</a> &bull; Contact: <a href="mailto:uday@us-neural.me" style="color:var(--text-secondary)">uday@us-neural.me</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
