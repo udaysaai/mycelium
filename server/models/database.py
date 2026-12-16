@@ -45,9 +45,15 @@ def init_db():
             registered_at TEXT,
             last_seen TEXT,
             status TEXT DEFAULT 'offline',
-            protocol_version TEXT DEFAULT '0.1.0'
+            protocol_version TEXT DEFAULT '0.1.0',
+            origin TEXT DEFAULT 'local'
         )
     """)
+
+    # Migrate existing SQLite databases missing `origin` column
+    cols = {row["name"] for row in cursor.execute("PRAGMA table_info(agents)").fetchall()}
+    if "origin" not in cols:
+        cursor.execute("ALTER TABLE agents ADD COLUMN origin TEXT DEFAULT 'local'")
     
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS interactions (
@@ -91,6 +97,7 @@ class AgentDB:
         
         # Convert lists/dicts to JSON strings
         data = dict(agent_data)
+        data.setdefault("origin", "local")
         for key in ["capabilities", "pricing", "languages", "tags"]:
             if key in data and not isinstance(data[key], str):
                 data[key] = json.dumps(data[key])
@@ -101,13 +108,13 @@ class AgentDB:
              capabilities, endpoint, pricing, languages, tags,
              trust_score, total_requests_served, success_rate,
              avg_response_time_ms, registered_at, last_seen, 
-             status, protocol_version)
+             status, protocol_version, origin)
             VALUES 
             (:agent_id, :name, :description, :version, :author,
              :capabilities, :endpoint, :pricing, :languages, :tags,
              :trust_score, :total_requests_served, :success_rate,
              :avg_response_time_ms, :registered_at, :last_seen,
-             :status, :protocol_version)
+             :status, :protocol_version, :origin)
         """, data)
         
         conn.commit()

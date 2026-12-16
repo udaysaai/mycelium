@@ -12,6 +12,7 @@ from security.auth import verify_api_key
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from server.models.database import AgentDB, init_db
+from server.federation import FederationSyncer, build_federation_manifest
 from trust.engine import TrustEngine, TrustRecord
 
 # ============================================================
@@ -201,6 +202,7 @@ class RegisterRequest(BaseModel):
     last_seen: Optional[str] = None
     status: str = "online"
     protocol_version: str = "0.1.0"
+    origin: str = "local"
 
 
 class MessageRequest(BaseModel):
@@ -570,6 +572,45 @@ async def get_agent(agent_id: str):
 # ROUTES — MESSAGING
 # ============================================================
 
+async def _record_relay_trust(
+    to_agent_id: str,
+    from_agent: str,
+    capability: str,
+    success: bool,
+    response_time_ms: float,
+) -> dict:
+    """Update TrustEngine score, persist to SQLite, and broadcast trust_updated WS event."""
+    trust_engine.record_interaction(
+        TrustRecord(
+            from_agent=from_agent,
+            to_agent=to_agent_id,
+            capability_used=capability,
+            success=success,
+            response_time_ms=round(response_time_ms, 2),
+        )
+    )
+    reg_raw = agents_db[to_agent_id].get("registered_at")
+    try:
+        reg_dt = datetime.fromisoformat(reg_raw) if reg_raw else datetime.now(timezone.utc)
+        if reg_dt.tzinfo is None:
+            reg_dt = reg_dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        reg_dt = datetime.now(timezone.utc)
+
+    trust_info = trust_engine.calculate_trust(to_agent_id, reg_dt)
+    agents_db[to_agent_id]["trust_score"] = trust_info["trust_score"]
+    AgentDB.save(agents_db[to_agent_id])
+
+    await ws_manager.broadcast_json({
+        "event": "trust_updated",
+        "agent_id": to_agent_id,
+        "trust_score": trust_info["trust_score"],
+        "level": trust_info["level"],
+        "success": success,
+    })
+    return trust_info
+
+
 @app.post("/api/v1/messages/send")
 async def send_message(message: MessageRequest):
     """
@@ -603,8 +644,11 @@ async def send_message(message: MessageRequest):
 
     import httpx
 
+    from_agent = message.envelope.get("from_agent", "unknown")
+    cap_used = message.payload.get("capability", "direct")
+    relay_t0 = time.perf_counter()
+
     try:
-        relay_t0 = time.perf_counter()
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
                 f"{target_endpoint}/mycelium/handle",
@@ -631,52 +675,78 @@ async def send_message(message: MessageRequest):
                     now_iso,
                 )
 
-                trust_engine.record_interaction(
-                    TrustRecord(
-                        from_agent=message.envelope.get("from_agent", "unknown"),
-                        to_agent=to_agent_id,
-                        capability_used=message.payload.get("capability", "direct"),
-                        success=True,
-                        response_time_ms=round(relay_ms, 2),
-                    )
-                )
-                reg_raw = agents_db[to_agent_id].get("registered_at")
-                try:
-                    reg_dt = (
-                        datetime.fromisoformat(reg_raw)
-                        if reg_raw
-                        else datetime.now(timezone.utc)
-                    )
-                    if reg_dt.tzinfo is None:
-                        reg_dt = reg_dt.replace(tzinfo=timezone.utc)
-                except ValueError:
-                    reg_dt = datetime.now(timezone.utc)
-
-                trust_info = trust_engine.calculate_trust(to_agent_id, reg_dt)
-                agents_db[to_agent_id]["trust_score"] = trust_info["trust_score"]
-                AgentDB.save(agents_db[to_agent_id])
-
-                # Broadcast to UI for the live sync animation
+                # Broadcast routed event and live trust update
                 await ws_manager.broadcast_json({
                     "event": "routed",
-                    "query": message.payload.get("capability", "Direct Route"),
+                    "query": cap_used if cap_used != "direct" else "Direct Route",
                     "agent_id": target_agent["agent_id"],
                     "agent_name": target_agent["name"]
                 })
+                await _record_relay_trust(
+                    to_agent_id=to_agent_id,
+                    from_agent=from_agent,
+                    capability=cap_used,
+                    success=True,
+                    response_time_ms=relay_ms,
+                )
 
                 return response_data
 
+            await _record_relay_trust(
+                to_agent_id=to_agent_id,
+                from_agent=from_agent,
+                capability=cap_used,
+                success=False,
+                response_time_ms=relay_ms,
+            )
             raise HTTPException(
                 status_code=502,
                 detail=f"Target agent error: {response.status_code}",
             )
 
-    except httpx.ConnectError:
+    except (httpx.ConnectError, httpx.TimeoutException):
+        relay_ms = (time.perf_counter() - relay_t0) * 1000
         agents_db[to_agent_id]["status"] = "offline"
+        await _record_relay_trust(
+            to_agent_id=to_agent_id,
+            from_agent=from_agent,
+            capability=cap_used,
+            success=False,
+            response_time_ms=relay_ms,
+        )
         raise HTTPException(
             status_code=503,
             detail=f"Agent '{target_agent['name']}' unreachable.",
         )
+
+
+# ============================================================
+# ROUTES — FEDERATION
+# ============================================================
+
+@app.get("/api/v1/federation/manifest")
+async def get_federation_manifest():
+    """Return canonical `(agent_id, content_hash, updated_at)` manifest for pull sync."""
+    entries = build_federation_manifest(agents_db)
+    return {
+        "protocol_version": "0.5.0",
+        "count": len(entries),
+        "entries": entries,
+    }
+
+
+@app.post("/api/v1/federation/pull", dependencies=[Depends(verify_api_key)])
+async def pull_federation_peer(peer_url: str = Query(..., description="Peer registry base URL")):
+    """Pull verified agent cards from a peer registry with zero-trust protections."""
+    syncer = FederationSyncer(
+        local_store=agents_db,
+        db_saver=AgentDB.save,
+        indexer=semantic_engine.index_agent if (SEMANTIC_ENABLED and semantic_engine) else None,
+    )
+    report = syncer.pull_from_peer(peer_url)
+    if report["ingested"]:
+        cache_invalidate()
+    return report
 
 
 # ============================================================
