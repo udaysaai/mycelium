@@ -65,5 +65,7 @@ hf_space/server/
 models/*.onnx
 models/*.onnx.data
 models/tokenizer.json
+benchmarks/.cache_v05/
+
 
 
