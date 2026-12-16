@@ -1,6 +1,6 @@
 {
   "name": "mycelium-js",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "US Neural: Semantic Tool Registry SDK for JavaScript",
   "main": "index.js",
   "type": "module",

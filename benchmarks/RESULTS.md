@@ -63,7 +63,7 @@ Connecting multiple agents typically requires a Cloud LLM (OpenAI) to decide the
 
 ### ⏱️ Chain Benchmark Isolation: Routing Overhead vs. Live API Network I/O
 
-- **Protocol Routing & Dispatch Overhead (~36ms):** The 2-hop / 3-hop autonomous chain benchmark (`36.25 ms`) specifically isolates the protocol's computational latency—semantic vector discovery, message envelope serialization, and in-memory relay dispatch—using local mock agent handlers. This guarantees reproducible measurement of the networking layer without third-party network noise.
+- **Protocol Routing & Dispatch Overhead (~36ms):** The 2-hop / 3-hop autonomous chain benchmark (`36.25 ms`) specifically isolates the protocol's computational latency—semantic vector discovery, message envelope serialization, and in-memory relay dispatch—using local mock agent handlers. This provides reproducible measurement of the networking layer without third-party network noise.
 - **Live Agent Network I/O (~1,000ms – 5,000ms):** When executing real-world chains (such as `scripts/real_world_demo.py` communicating with live public APIs like OpenWeatherMap, CoinGecko, or MyMemory), external network I/O dominates total execution time.
 - **LRU Query Caching:** The registry maintains an in-memory LRU query cache (500 entries). Cold semantic vector lookups take ~9.6ms, while warm or repeated intent lookups resolve in **<0.5ms** directly from memory.
 
@@ -83,11 +83,35 @@ Mycelium aligns with the **OWASP Top 10 for Agentic Applications** by implementi
 
 ---
 
+## 5. Mycelium v0.5.0 Comparative 100k Evaluation (ONNX INT8 + Hybrid RRF + Rerank)
+
+Evaluated in isolated subprocesses on the `100,020`-agent synthetic corpus (`441` family-level queries from `queries_v2.json` + `20` exact-identifier stress queries) (`benchmarks/v05_hybrid_eval.json`):
+
+| Mode | Family Top-1 | Family Top-3 | Family MRR | Exact-ID Top-1 | Avg Cold Latency | P95 Latency | Concurrent RPS (8 threads) | Peak RSS Memory |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`torch_dense`** | **74.4%** | 74.4% | **0.744** | 3 / 20 (15.0%) | 16.75 ms | 25.82 ms | 75.69 req/s | 902.30 MB |
+| **`onnx_dense`** | 68.0% | 68.5% | 0.683 | 4 / 20 (20.0%) | **6.36 ms** | **11.71 ms** | **602.63 req/s** | **896.36 MB** |
+| **`hybrid_rrf`** | 67.6% | 76.4% | 0.720 | **20 / 20** | 174.50 ms | 611.08 ms | 6.37 req/s | 1404.24 MB |
+| **`hybrid_rerank`** | 70.7% | **76.9%** | 0.735 | **20 / 20** | 159.13 ms | 577.14 ms | 8.30 req/s | 1425.12 MB |
+
+**Measured Engineering Trade-Offs:**
+- **ONNX INT8 (`onnx_dense`) Speedup vs. Recall:** Switching CPU embeddings from PyTorch FP32 to ONNX INT8 reduces avg cold latency by **2.6x** (`16.75 ms -> 6.36 ms`) and lifts 8-thread throughput **8.0x** (`75.69 -> 602.63 req/s`), with a `-6.4` percentage-point drop on paraphrased family Top-1 (`74.4% -> 68.0%`) due to INT8 quantization noise (`cos ~= 0.988`).
+- **Hybrid RRF Exact-ID Lift vs. Pure-Python BM25 Overhead:** Fusing sparse BM25 + dense ONNX raises exact-identifier stress accuracy from `3/20` (Torch) and `4/20` (ONNX) to **20/20** (`12.59 ms` avg on exact-ID queries). On broad natural-language queries across 100k docs, however, pure-Python inverted posting traversal incurs `174.50 ms` avg latency (`611.08 ms` P95) and adds `~508 MB` Peak RSS.
+- **Stage-2 TinyBERT Reranker (`hybrid_rerank`):** Reranking the top-5 Hybrid RRF candidates with `cross-encoder/ms-marco-TinyBERT-L-2-v2` recovers family Top-1 from `67.6%` to **70.7%** and raises Top-3 to **76.9%** (`20/20` exact-ID), keeping overall avg latency at `159.13 ms` (and `21.93 ms` on exact-ID queries).
+
+---
+
 ## 🔬 How to Reproduce
 
-We believe in 100% transparency. You can reproduce these exact numbers on your local machine using our benchmarking scripts:
+We believe in full transparency. You can reproduce these exact numbers on your local machine using our benchmarking scripts:
 
-**1. Run the Semantic vs BM25 Benchmark:**
+**1. Run the v0.5.0 100k Comparative Benchmark:**
+```bash
+python scripts/export_onnx_int8.py
+python benchmarks/v05_hybrid_eval.py
+```
+
+**2. Run the Semantic vs BM25 Benchmark:**
 ```bash
 python benchmarks/scripts/run_semantic_benchmark.py
 ```

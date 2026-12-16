@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mycelium-agents"
-version = "0.4.0"
+version = "0.5.0"
 description = "The networking protocol for AI agents. Discover, communicate, and collaborate."
 readme = "README.md"
 license = {text = "MIT"}
@@ -38,6 +38,10 @@ server = [
     "sqlalchemy>=2.0.0",
     "chromadb>=0.4.0",
     "aiosqlite>=0.19.0",
+]
+onnx = [
+    "onnxruntime>=1.18.0",
+    "tokenizers>=0.20.0",
 ]
 dev = [
     "pytest>=7.4.0",

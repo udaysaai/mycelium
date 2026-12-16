@@ -62,6 +62,19 @@ Evaluated across a massive, highly noisy synthetic corpus of **100,000 indexed a
 
 *Detailed methodology and reproduction scripts available in our [Benchmarks Ledger](./benchmarks/RESULTS.md).*
 
+### ⚖️ v0.5.0 100k Comparative Benchmark (ONNX INT8, Hybrid RRF, TinyBERT Rerank)
+
+Evaluated in isolated subprocesses on `100,020` agents (`441` family queries + `20` exact-ID stress queries) in [`benchmarks/v05_hybrid_eval.json`](benchmarks/results/v05_hybrid_eval.json):
+
+| Mode | Family Top-1 | Family Top-3 | Exact-ID Top-1 | Avg Cold Latency | P95 Latency | Concurrent RPS | Peak RSS |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`torch_dense`** | **74.4%** | 74.4% | 3 / 20 | 16.75 ms | 25.82 ms | 75.69 | 902.30 MB |
+| **`onnx_dense`** | 68.0% | 68.5% | 4 / 20 | **6.36 ms** | **11.71 ms** | **602.63** | **896.36 MB** |
+| **`hybrid_rrf`** | 67.6% | 76.4% | **20 / 20** | 174.50 ms | 611.08 ms | 6.37 | 1404.24 MB |
+| **`hybrid_rerank`** | 70.7% | **76.9%** | **20 / 20** | 159.13 ms | 577.14 ms | 8.30 | 1425.12 MB |
+
+*Trade-off Summary:* `onnx_dense` cuts cold latency **2.6x** (`6.36 ms`) and scales **8x** on concurrent RPS (`602.63`) with `-6.4%` family Top-1 (`68.0%`); `hybrid_rrf` solves exact identifier misses (`20/20`) while pure-Python BM25 postings add `~150–170 ms` avg latency and `~508 MB` RSS at 100k docs; `hybrid_rerank` recovers family Top-1 to `70.7%` and `76.9%` Top-3.
+
 ### 🔬 Evaluation Harness Reconciliation: 70.7% vs. 87.4%
 
 Reviewers comparing different benchmark tables or earlier reports should note that accuracy depends strictly on evaluation harness design:
@@ -73,7 +86,7 @@ Reviewers comparing different benchmark tables or earlier reports should note th
 
 ### ⏱️ Chain Benchmark Isolation: Routing Overhead vs. Live API Network I/O
 
-- **Protocol Routing & Dispatch Overhead (~36ms):** The 2-hop / 3-hop autonomous chain benchmark (`36.25 ms`) specifically isolates the protocol's computational latency—semantic vector discovery, message envelope serialization, and in-memory relay dispatch—using local mock agent handlers. This guarantees reproducible measurement of the networking layer without third-party network noise.
+- **Protocol Routing & Dispatch Overhead (~36ms):** The 2-hop / 3-hop autonomous chain benchmark (`36.25 ms`) specifically isolates the protocol's computational latency—semantic vector discovery, message envelope serialization, and in-memory relay dispatch—using local mock agent handlers. This enables reproducible measurement of the networking layer without third-party network noise.
 - **Live Agent Network I/O (~1,000ms – 5,000ms):** When executing real-world chains (such as `scripts/real_world_demo.py` communicating with live public APIs like OpenWeatherMap, CoinGecko, or MyMemory), external network I/O dominates total execution time.
 - **LRU Query Caching:** The registry maintains an in-memory LRU query cache (500 entries). Cold semantic vector lookups take ~9.6ms, while warm or repeated intent lookups resolve in **<0.5ms** directly from memory.
 
@@ -195,6 +208,18 @@ In `benchmarks/abstention_eval.py` (8 domain agents, 12 paraphrased in-domain qu
 - At `min_score=0.25`: `9/12` (`75.0%`) in-domain top-1 accuracy and `12/12` out-of-domain queries abstained (`status: "abstained"`, `agents: []`).
 - At `min_score=0.35`: `5/12` (`41.7%`) in-domain top-1 accuracy and `12/12` out-of-domain queries abstained.
 
+### 🖥️ Native `stdio` MCP Server & Zero-Trust Federation (v0.5.0)
+
+Launch Mycelium as a native JSON-RPC 2.0 `stdio` MCP server for Claude Desktop, Cursor, or MAC (exposing compact `mycelium_discover` & `mycelium_verify_manifest` tools with sanitized untrusted-metadata delimiters):
+```bash
+mycelium mcp --min-score 0.20 --backend auto
+```
+Install lightweight ONNX INT8 runtime support cleanly (optional; falls back to Torch when absent):
+```bash
+pip install "mycelium-agents[onnx]"
+```
+Sync verified peer registries without local shadowing via `GET /api/v1/federation/manifest` and `POST /api/v1/federation/pull` (tagging ingested remote cards `origin="federated_untrusted"`, enforcing SHA-256 `content_hash` checks and 64 KB response caps), while live relay outcomes dynamically update `TrustEngine` scores in SQLite and emit `trust_updated` events on `/ws/stream`.
+
 ## 🏗️ Protocol Architecture & Topology
 
 ```text
@@ -242,7 +267,8 @@ https://github.com/user-attachments/assets/2a228337-80f5-479d-8b03-02597ccdc5ef
 
 ## 📢 Latest Updates & Changelog
 
-- **December 2026**: 🚀 **v0.4.0 Release** — Explicit out-of-domain abstention calibration (`min_score` + `benchmarks/abstention_eval.py`), Google A2A `AgentCard` ingestion (`mycelium/integrations/a2a.py`), canonical SHA-256 MCP manifest pinning (`mycelium/integrations/mcp_manifest.py`), and live SQLite `AgentDB.update_stats` + `TrustEngine` persistence wiring.
+- **December 2026 (v0.5.0):** ⚡ **v0.5.0 Release** — Hybrid Sparse BM25 + Dense RRF engine, ONNX INT8 quantized embedder (`6.36 ms` cold latency, `602.63` RPS), optional Stage-2 TinyBERT reranker, native `stdio` JSON-RPC 2.0 MCP server (`mycelium mcp`), zero-trust pull federation (`server/federation.py`), and live `TrustEngine` SQLite + WebSocket `trust_updated` hooks.
+- **December 2026 (v0.4.0):** 🚀 **v0.4.0 Release** — Explicit out-of-domain abstention calibration (`min_score` + `benchmarks/abstention_eval.py`), Google A2A `AgentCard` ingestion (`mycelium/integrations/a2a.py`), canonical SHA-256 MCP manifest pinning (`mycelium/integrations/mcp_manifest.py`), and live SQLite `AgentDB.update_stats` + `TrustEngine` persistence wiring.
 - **October 2026**: 🛡️ Security hardening — HOL Guard integration, OWASP ASI02/ASI03 architectural mitigations, and SQLite database persistence.
 - **August 2026**: ⚡ v0.3.0 Release — Security layer (`X-Mycelium-API-Key` & HMAC-SHA256 signing), JavaScript/TypeScript SDK (`mycelium-js`), LangChain adapter, and live WebSocket streaming.
 - **May 2026**: 🧠 v0.2.0 Release — Sub-10ms local vector-mesh semantic discovery (ChromaDB + `all-MiniLM-L6-v2`) and 100k agent benchmark audit.
@@ -255,8 +281,9 @@ https://github.com/user-attachments/assets/2a228337-80f5-479d-8b03-02597ccdc5ef
 - [x] **v0.1.0** — Core Networking Protocol & Direct Messaging Relay.
 - [x] **v0.2.0** — Local Vector-Mesh Semantic Discovery (ChromaDB + embeddings).
 - [x] **v0.3.0** — Security Layer (API Keys + HMAC Signing), JavaScript SDK (`mycelium-js`), LangChain Integration, Live WebSocket Nervous System.
-- [x] **v0.4.0 (Current)** — Out-of-Domain Abstention Calibration, Google A2A `AgentCard` Ingestion, Hash-Pinned MCP Manifests, and SQLite `TrustEngine` Persistence.
-- [ ] **v1.0.0** — Multi-Region Registry Federation & Automated Trust Settlements.
+- [x] **v0.4.0** — Out-of-Domain Abstention Calibration, Google A2A `AgentCard` Ingestion, Hash-Pinned MCP Manifests, and SQLite `TrustEngine` Persistence.
+- [x] **v0.5.0 (Current)** — Hybrid RRF + ONNX INT8 + TinyBERT Rerank, Native `stdio` MCP Server (`mycelium mcp`), Zero-Trust Pull Federation, and Live Trust Streaming.
+- [ ] **v1.0.0** — Multi-Region Consensus & Automated Trust Settlements.
 
 ---
 
