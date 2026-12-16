@@ -195,3 +195,49 @@ def test_hybrid_rrf_remove_agent_synchronizes_sparse_index():
 
     res = retriever.search("error_code_403_wikimedia", limit=5, min_score=0.20)
     assert all(r["agent_id"] != "agent-target-403" for r in res)
+
+
+# ---------------------------------------------------------------------------
+# Step 2: ONNX INT8 Embedder & SemanticSearchEngine backend tests
+# ---------------------------------------------------------------------------
+
+def test_onnx_int8_embedding_cosine_parity():
+    """ONNX INT8 embeddings must achieve >= 0.95 cosine parity with PyTorch float32."""
+    from pathlib import Path
+    import numpy as np
+    from sentence_transformers import SentenceTransformer
+    from mycelium.discovery.onnx_embedder import ONNXEmbedder
+
+    onnx_path = Path("models/minilm_int8.onnx")
+    assert onnx_path.exists(), "Expected models/minilm_int8.onnx to be exported"
+
+    onnx_emb = ONNXEmbedder(model_path=onnx_path)
+    torch_emb = SentenceTransformer("all-MiniLM-L6-v2")
+
+    sample_intents = [
+        "What is the temperature forecast for Mumbai tomorrow?",
+        "Convert 250 USD dollars to EUR euros",
+        "Resolve error_code_403_wikimedia User-Agent block",
+        "Check live Bitcoin and Ethereum market prices",
+    ]
+    v_onnx = onnx_emb.encode(sample_intents)
+    v_torch = torch_emb.encode(sample_intents, normalize_embeddings=True)
+
+    for i, intent in enumerate(sample_intents):
+        cos_sim = float(np.dot(v_onnx[i], v_torch[i]))
+        assert cos_sim >= 0.95, f"Low parity ({cos_sim:.4f}) for {intent!r}"
+
+
+def test_semantic_engine_auto_fallback_when_onnx_missing(tmp_path):
+    """SemanticSearchEngine falls back to SentenceTransformer when ONNX file is missing."""
+    from mycelium.discovery.semantic import SemanticSearchEngine
+
+    missing_onnx = tmp_path / "does_not_exist.onnx"
+    engine = SemanticSearchEngine(
+        collection_name="test_fallback_v05",
+        backend="auto",
+        onnx_model_path=str(missing_onnx),
+    )
+    assert engine.backend_name == "torch"
+    assert hasattr(engine.model, "encode")
+
