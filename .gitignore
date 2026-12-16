@@ -53,6 +53,9 @@ data/
 # Dashboard
 node_modules/
 dist/
-# .gitignore mein add karo
-Add-Content .gitignore "`ndashboard/node_modules/"
-Add-Content .gitignore "dashboard/dist/"
+dashboard/node_modules/
+dashboard/dist/
+
+# Hugging Face Space local build copies
+hf_space/security/
+hf_space/server/
