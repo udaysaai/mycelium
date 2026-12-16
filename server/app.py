@@ -21,6 +21,8 @@ from trust.engine import TrustEngine, TrustRecord
 agents_db: dict[str, dict] = {}
 messages_queue: list[dict] = []
 semantic_engine = None
+hybrid_retriever = None
+reranker_engine = None
 SEMANTIC_ENABLED = False
 trust_engine = TrustEngine()
 
@@ -66,8 +68,13 @@ def cache_get(
     min_trust: float = 0.0,
     capability: Optional[str] = None,
     tags: Optional[str] = None,
+    hybrid: bool = True,
+    rerank: bool = False,
 ) -> list | None:
-    key = f"{query.lower().strip()}:{limit}:{min_score}:{min_trust}:{capability or ''}:{tags or ''}"
+    key = (
+        f"{query.lower().strip()}:{limit}:{min_score}:{min_trust}:"
+        f"{capability or ''}:{tags or ''}:{hybrid}:{rerank}"
+    )
     return _query_cache.get(key)
 
 
@@ -79,12 +86,17 @@ def cache_set(
     min_trust: float = 0.0,
     capability: Optional[str] = None,
     tags: Optional[str] = None,
+    hybrid: bool = True,
+    rerank: bool = False,
 ):
     global _query_cache
     if len(_query_cache) >= _CACHE_MAX_SIZE:
         oldest_key = next(iter(_query_cache))
         del _query_cache[oldest_key]
-    key = f"{query.lower().strip()}:{limit}:{min_score}:{min_trust}:{capability or ''}:{tags or ''}"
+    key = (
+        f"{query.lower().strip()}:{limit}:{min_score}:{min_trust}:"
+        f"{capability or ''}:{tags or ''}:{hybrid}:{rerank}"
+    )
     _query_cache[key] = results
 
 
@@ -100,18 +112,25 @@ def cache_invalidate():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize heavy resources ONCE at startup."""
-    global semantic_engine, SEMANTIC_ENABLED
+    global semantic_engine, hybrid_retriever, reranker_engine, SEMANTIC_ENABLED
 
     print("\n🍄 Starting Mycelium Registry Server...\n")
 
     if semantic_engine is None:
         try:
             from mycelium.discovery.semantic import SemanticSearchEngine
+            from mycelium.discovery.hybrid import HybridRetriever
+            from mycelium.discovery.reranker import CrossEncoderReranker
+
             semantic_engine = SemanticSearchEngine()
+            hybrid_retriever = HybridRetriever(dense_engine=semantic_engine)
+            reranker_engine = CrossEncoderReranker(enabled=True, rerank_k=5)
             SEMANTIC_ENABLED = True
-            print("✅ Semantic search enabled (ChromaDB)")
+            print(f"✅ Semantic search enabled (backend={semantic_engine.backend_name})")
         except Exception as e:
             semantic_engine = None
+            hybrid_retriever = None
+            reranker_engine = None
             SEMANTIC_ENABLED = False
             print(f"⚠️ Semantic search disabled: {e}")
 
@@ -286,6 +305,8 @@ async def discover_alias(
     min_score: float = Query(default=0.20, ge=0.0, le=1.0),
     limit: int = Query(default=10, le=50),
     semantic: bool = Query(default=True),
+    hybrid: bool = Query(default=True),
+    rerank: bool = Query(default=False),
 ):
     return await discover_agents(
         q=q,
@@ -295,9 +316,10 @@ async def discover_alias(
         min_score=min_score,
         limit=limit,
         semantic=semantic,
+        hybrid=hybrid,
+        rerank=rerank,
     )
 
-@app.get("/api/v1/discover", include_in_schema=False)
 @app.get("/api/v1/agents/discover")
 async def discover_agents(
     q: str = Query(..., description="Search query"),
@@ -315,17 +337,27 @@ async def discover_agents(
         default=True,
         description="Use semantic search"
     ),
+    hybrid: bool = Query(
+        default=True,
+        description="Use Hybrid Sparse BM25 + Dense RRF fusion"
+    ),
+    rerank: bool = Query(
+        default=False,
+        description="Apply Stage-2 Cross-Encoder reranker on top candidates"
+    ),
 ):
     """
     Discover agents by natural language query.
 
-    v0.2.0: Semantic vector search + result caching.
+    v0.5.0: Hybrid Sparse+Dense RRF + ONNX INT8 + optional Cross-Encoder rerank.
     """
 
     # ============================================
-    # SEMANTIC SEARCH (v0.2.0)
+    # SEMANTIC / HYBRID SEARCH
     # ============================================
     if semantic and SEMANTIC_ENABLED and semantic_engine:
+        use_hybrid = bool(hybrid and hybrid_retriever is not None)
+        use_rerank = bool(rerank and reranker_engine is not None and reranker_engine.available)
 
         # Check cache first
         cached = cache_get(
@@ -335,28 +367,40 @@ async def discover_agents(
             min_trust=min_trust,
             capability=capability,
             tags=tags,
+            hybrid=use_hybrid,
+            rerank=use_rerank,
         )
         if cached is not None:
             return {
                 "query": q,
                 "status": "matched" if cached else "abstained",
                 "abstained": len(cached) == 0,
-                "search_type": "semantic_v2_cached",
+                "search_type": "hybrid_v5_cached" if use_hybrid else "semantic_v2_cached",
+                "hybrid_enabled": use_hybrid,
+                "reranked": use_rerank and len(cached) > 0,
                 "agents": cached[:limit],
                 "total_results": len(cached),
                 "semantic_enabled": True,
                 "cache_hit": True,
             }
         req_t0 = time.perf_counter()
-        # Cache miss — run semantic search
-        semantic_matches = semantic_engine.search(
-            query=q,
-            limit=limit,
-            min_trust=min_trust,
-        )
+        # Cache miss — run Hybrid RRF or dense-only search
+        if use_hybrid:
+            semantic_matches = hybrid_retriever.search(
+                query=q,
+                limit=max(limit, 10) if use_rerank else limit,
+                min_trust=min_trust,
+                min_score=0.0,
+            )
+        else:
+            semantic_matches = semantic_engine.search(
+                query=q,
+                limit=max(limit, 10) if use_rerank else limit,
+                min_trust=min_trust,
+            )
 
         search_ms = (time.perf_counter() - req_t0) * 1000
-        print(f"[DISCOVER] semantic_search_ms={search_ms:.2f} q={q!r}")
+        print(f"[DISCOVER] semantic_search_ms={search_ms:.2f} hybrid={use_hybrid} q={q!r}")
         
         results = []
         for match in semantic_matches:
@@ -385,6 +429,8 @@ async def discover_agents(
             agent_data["_similarity_score"] = (
                 match["similarity_score"]
             )
+            if "rrf_score" in match:
+                agent_data["_rrf_score"] = match["rrf_score"]
             results.append(agent_data)
 
         # Abstention Check: return explicit abstention when top score < min_score
@@ -397,7 +443,9 @@ async def discover_agents(
                 "reason": "below_confidence_threshold" if results else "no_matching_agents",
                 "threshold": min_score,
                 "top_similarity": best_score,
-                "search_type": "semantic_v2",
+                "search_type": "hybrid_v5" if use_hybrid else "semantic_v2",
+                "hybrid_enabled": use_hybrid,
+                "reranked": False,
                 "agents": [],
                 "total_results": 0,
                 "semantic_enabled": True,
@@ -406,6 +454,11 @@ async def discover_agents(
 
         if min_score > 0.0:
             results = [r for r in results if r.get("_similarity_score", 0.0) >= min_score]
+
+        did_rerank = False
+        if use_rerank and results:
+            results = reranker_engine.rerank(q, results, top_k=min(len(results), 5))
+            did_rerank = any("rerank_score" in r for r in results)
 
         # Store in cache
         cache_set(
@@ -416,13 +469,17 @@ async def discover_agents(
             min_trust=min_trust,
             capability=capability,
             tags=tags,
+            hybrid=use_hybrid,
+            rerank=did_rerank,
         )
 
         return {
             "query": q,
             "status": "matched",
             "abstained": False,
-            "search_type": "semantic_v2",
+            "search_type": "hybrid_v5" if use_hybrid else "semantic_v2",
+            "hybrid_enabled": use_hybrid,
+            "reranked": did_rerank,
             "agents": results[:limit],
             "total_results": len(results),
             "semantic_enabled": True,
@@ -489,6 +546,8 @@ async def discover_agents(
         "status": "matched" if final else "abstained",
         "abstained": len(final) == 0,
         "search_type": "keyword_v1",
+        "hybrid_enabled": False,
+        "reranked": False,
         "agents": final,
         "total_results": len(final),
         "semantic_enabled": False,
