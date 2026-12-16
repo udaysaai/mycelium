@@ -125,5 +125,17 @@ def hire(capability: str, input_text: str):
     except Exception as e:
         console.print(f"[bold red]Relay Error:[/bold red] {e}")
 
+@app.command()
+def mcp(
+    min_score: float = typer.Option(0.20, help="Abstention similarity threshold."),
+    backend: str = typer.Option("auto", help="Embedding backend: auto, onnx, or torch."),
+    hybrid: bool = typer.Option(True, help="Enable Hybrid Sparse + Dense RRF routing."),
+):
+    """🔌 Start the native JSON-RPC 2.0 stdio MCP server for Claude Desktop / Cursor / MAC."""
+    from mycelium.integrations.mcp_server import MyceliumMCPServer
+
+    server = MyceliumMCPServer(hybrid=hybrid, min_score=min_score, backend=backend)
+    server.serve_stdio()
+
 if __name__ == "__main__":
     app()

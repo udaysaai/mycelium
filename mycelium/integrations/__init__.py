@@ -8,6 +8,7 @@ from mycelium.integrations.mcp_manifest import (
     verify_manifest_hash,
     build_pinned_manifest,
 )
+from mycelium.integrations.mcp_server import MyceliumMCPServer
 
 __all__ = [
     "parse_a2a_agent_card",
@@ -15,4 +16,5 @@ __all__ = [
     "compute_manifest_hash",
     "verify_manifest_hash",
     "build_pinned_manifest",
+    "MyceliumMCPServer",
 ]
