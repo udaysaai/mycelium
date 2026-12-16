@@ -60,3 +60,10 @@ dashboard/dist/
 # Hugging Face Space local build copies
 hf_space/security/
 hf_space/server/
+
+# Exported ONNX model weights
+models/*.onnx
+models/*.onnx.data
+models/tokenizer.json
+
+

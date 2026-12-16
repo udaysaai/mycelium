@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from pathlib import Path
 from typing import Optional
 
 from mycelium.discovery.hybrid import SparseInvertedIndex
@@ -27,10 +28,23 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")
 try:
     import chromadb
     from chromadb.config import Settings
-    from sentence_transformers import SentenceTransformer
-    SEMANTIC_AVAILABLE = True
+    CHROMA_AVAILABLE = True
 except ImportError:
-    SEMANTIC_AVAILABLE = False
+    CHROMA_AVAILABLE = False
+
+try:
+    from sentence_transformers import SentenceTransformer
+    TORCH_AVAILABLE = True
+except ImportError:
+    TORCH_AVAILABLE = False
+
+try:
+    from mycelium.discovery.onnx_embedder import ONNXEmbedder, ONNX_AVAILABLE
+except ImportError:
+    ONNXEmbedder = None  # type: ignore[assignment]
+    ONNX_AVAILABLE = False
+
+SEMANTIC_AVAILABLE = CHROMA_AVAILABLE and (TORCH_AVAILABLE or ONNX_AVAILABLE)
 
 
 class SemanticSearchEngine:
@@ -46,17 +60,53 @@ class SemanticSearchEngine:
         "rain tomorrow"       → finds WeatherAgent
     """
 
-    def __init__(self, collection_name: str = "mycelium_agents"):
-        if not SEMANTIC_AVAILABLE:
+    DEFAULT_ONNX_PATH = Path("models/minilm_int8.onnx")
+
+    def __init__(
+        self,
+        collection_name: str = "mycelium_agents",
+        backend: str = "auto",
+        onnx_model_path: str | Path = DEFAULT_ONNX_PATH,
+    ):
+        if not CHROMA_AVAILABLE:
             raise ImportError(
                 "ChromaDB not installed. Run: "
                 "pip install chromadb sentence-transformers"
             )
 
-        # Local embedding model — no API key needed!
-        self.model = SentenceTransformer(
-            "all-MiniLM-L6-v2"  # Small, fast, good quality
-        )
+        backend_mode = backend.lower().strip()
+        if backend_mode not in {"auto", "onnx", "torch"}:
+            raise ValueError(f"Unsupported backend={backend!r}; expected 'auto', 'onnx', or 'torch'.")
+
+        onnx_path = Path(onnx_model_path)
+        if backend_mode == "onnx":
+            if not (ONNX_AVAILABLE and ONNXEmbedder is not None):
+                raise ImportError("onnxruntime and tokenizers are required for backend='onnx'.")
+            self.model = ONNXEmbedder(model_path=onnx_path)
+            self.backend_name = "onnx"
+        elif backend_mode == "torch":
+            if not TORCH_AVAILABLE:
+                raise ImportError("sentence-transformers is required for backend='torch'.")
+            self.model = SentenceTransformer("all-MiniLM-L6-v2")
+            self.backend_name = "torch"
+        else:
+            # auto: prefer quantized ONNX INT8 when weights exist on disk
+            if ONNX_AVAILABLE and ONNXEmbedder is not None and onnx_path.exists():
+                try:
+                    self.model = ONNXEmbedder(model_path=onnx_path)
+                    self.backend_name = "onnx"
+                except Exception:
+                    if not TORCH_AVAILABLE:
+                        raise
+                    self.model = SentenceTransformer("all-MiniLM-L6-v2")
+                    self.backend_name = "torch"
+            else:
+                if not TORCH_AVAILABLE:
+                    raise ImportError(
+                        "Neither ONNX model weights nor sentence-transformers found."
+                    )
+                self.model = SentenceTransformer("all-MiniLM-L6-v2")
+                self.backend_name = "torch"
 
         # Local ChromaDB — no server needed
         self.client = chromadb.Client(
