@@ -241,3 +241,88 @@ def test_semantic_engine_auto_fallback_when_onnx_missing(tmp_path):
     assert engine.backend_name == "torch"
     assert hasattr(engine.model, "encode")
 
+
+# ---------------------------------------------------------------------------
+# Step 3: CrossEncoderReranker & /api/v1/agents/discover hybrid/rerank tests
+# ---------------------------------------------------------------------------
+
+def test_cross_encoder_reranker_execution_and_disabled_fallback():
+    """CrossEncoderReranker scores top-K candidates when enabled and is a no-op when disabled."""
+    from mycelium.discovery.reranker import CrossEncoderReranker
+
+    candidates = [
+        {"agent_id": "a1", "name": "WeatherWatch", "description": "Generic storm radar", "similarity_score": 0.50},
+        {"agent_id": "a2", "name": "ForexConverter", "description": "Converts USD dollars to EUR euros accurately", "similarity_score": 0.45},
+        {"agent_id": "a3", "name": "MusicPlayer", "description": "Plays MP3 playlists", "similarity_score": 0.40},
+    ]
+
+    # Disabled fallback preserves exact original order
+    disabled = CrossEncoderReranker(enabled=False)
+    out_disabled = disabled.rerank("convert dollars to euros", candidates, top_k=5)
+    assert [c["agent_id"] for c in out_disabled] == ["a1", "a2", "a3"]
+
+    # Enabled reranker promotes the relevant forex agent over WeatherWatch
+    reranker = CrossEncoderReranker(enabled=True)
+    out_reranked = reranker.rerank("convert dollars to euros", candidates, top_k=2)
+    assert out_reranked[0]["agent_id"] == "a2"
+    assert "rerank_score" in out_reranked[0]
+    # Only top_k=2 candidates were reranked; a3 stays at index 2
+    assert out_reranked[2]["agent_id"] == "a3"
+
+
+def test_api_discover_hybrid_and_rerank_params(tmp_path, monkeypatch):
+    """GET /api/v1/agents/discover accepts hybrid and rerank query flags."""
+    from fastapi.testclient import TestClient
+    import server.models.database as db_mod
+    from server.app import app, agents_db, cache_invalidate
+
+    monkeypatch.setattr(db_mod, "DB_PATH", tmp_path / "test_v05_api.db")
+    db_mod.init_db()
+    agents_db.clear()
+    cache_invalidate()
+
+    with TestClient(app) as client:
+        client.post(
+            "/api/v1/agents/register",
+            json={
+                "agent_id": "v05-api-403",
+                "name": "WikimediaAuthTroubleshooter",
+                "description": "Resolves error_code_403_wikimedia User-Agent policy blocks.",
+                "capabilities": [{"name": "error_code_403_wikimedia", "description": "Fix 403 error"}],
+                "tags": ["error_code_403_wikimedia"],
+            },
+        )
+        client.post(
+            "/api/v1/agents/register",
+            json={
+                "agent_id": "v05-api-weather",
+                "name": "WeatherForecastAgent",
+                "description": "Weather temperature forecast and rain alerts.",
+                "capabilities": [{"name": "get_weather", "description": "Weather forecast"}],
+                "tags": ["weather"],
+            },
+        )
+
+        r_hybrid = client.get(
+            "/api/v1/agents/discover",
+            params={"q": "error_code_403_wikimedia", "hybrid": True, "rerank": False, "min_score": 0.20},
+        )
+        assert r_hybrid.status_code == 200
+        d_hybrid = r_hybrid.json()
+        assert d_hybrid["status"] == "matched"
+        assert d_hybrid["abstained"] is False
+        assert d_hybrid["agents"][0]["agent_id"] == "v05-api-403"
+        assert d_hybrid["hybrid_enabled"] is True
+        assert d_hybrid["reranked"] is False
+
+        r_rerank = client.get(
+            "/api/v1/agents/discover",
+            params={"q": "temperature forecast", "hybrid": True, "rerank": True, "min_score": 0.20},
+        )
+        assert r_rerank.status_code == 200
+        d_rerank = r_rerank.json()
+        assert d_rerank["status"] == "matched"
+        assert d_rerank["reranked"] is True
+        assert d_rerank["agents"][0]["agent_id"] == "v05-api-weather"
+
+
