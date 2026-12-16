@@ -23,6 +23,7 @@ wheels/
 *.spec
 
 # Virtual Environment
+.venv/
 venv/
 ENV/
 env/
