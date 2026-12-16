@@ -42,12 +42,17 @@ export class MyceliumClient {
             url.searchParams.append("q", userQuery);
             url.searchParams.append("semantic", "true");
             url.searchParams.append("limit", "1");
+            url.searchParams.append("min_score", String(minScore));
 
             const headers = {};
             if (this.apiKey) headers["X-Mycelium-API-Key"] = this.apiKey;
 
             const response = await fetch(url, { headers });
             const data = await response.json();
+
+            if (data.abstained === true || data.status === "abstained") {
+                return null;
+            }
 
             if (data.agents && data.agents.length > 0) {
                 const topAgent = data.agents[0];

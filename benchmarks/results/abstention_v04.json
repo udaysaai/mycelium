@@ -1,0 +1,219 @@
+{
+  "version": "0.4.0",
+  "model": "all-MiniLM-L6-v2",
+  "corpus_size": 8,
+  "in_domain_queries": 12,
+  "ood_queries": 12,
+  "avg_query_latency_ms": 11.28,
+  "recommended_threshold": 0.15,
+  "threshold_sweep": [
+    {
+      "min_score": 0.15,
+      "in_domain_total": 12,
+      "in_domain_accepted": 11,
+      "in_domain_top1_correct": 11,
+      "in_domain_accuracy": 0.9167,
+      "ood_total": 12,
+      "ood_abstained": 11,
+      "ood_false_matches": 1,
+      "ood_abstention_rate": 0.9167,
+      "balanced_accuracy": 0.9167
+    },
+    {
+      "min_score": 0.25,
+      "in_domain_total": 12,
+      "in_domain_accepted": 9,
+      "in_domain_top1_correct": 9,
+      "in_domain_accuracy": 0.75,
+      "ood_total": 12,
+      "ood_abstained": 12,
+      "ood_false_matches": 0,
+      "ood_abstention_rate": 1.0,
+      "balanced_accuracy": 0.875
+    },
+    {
+      "min_score": 0.3,
+      "in_domain_total": 12,
+      "in_domain_accepted": 8,
+      "in_domain_top1_correct": 8,
+      "in_domain_accuracy": 0.6667,
+      "ood_total": 12,
+      "ood_abstained": 12,
+      "ood_false_matches": 0,
+      "ood_abstention_rate": 1.0,
+      "balanced_accuracy": 0.8334
+    },
+    {
+      "min_score": 0.35,
+      "in_domain_total": 12,
+      "in_domain_accepted": 5,
+      "in_domain_top1_correct": 5,
+      "in_domain_accuracy": 0.4167,
+      "ood_total": 12,
+      "ood_abstained": 12,
+      "ood_false_matches": 0,
+      "ood_abstention_rate": 1.0,
+      "balanced_accuracy": 0.7084
+    },
+    {
+      "min_score": 0.4,
+      "in_domain_total": 12,
+      "in_domain_accepted": 3,
+      "in_domain_top1_correct": 3,
+      "in_domain_accuracy": 0.25,
+      "ood_total": 12,
+      "ood_abstained": 12,
+      "ood_false_matches": 0,
+      "ood_abstention_rate": 1.0,
+      "balanced_accuracy": 0.625
+    },
+    {
+      "min_score": 0.45,
+      "in_domain_total": 12,
+      "in_domain_accepted": 2,
+      "in_domain_top1_correct": 2,
+      "in_domain_accuracy": 0.1667,
+      "ood_total": 12,
+      "ood_abstained": 12,
+      "ood_false_matches": 0,
+      "ood_abstention_rate": 1.0,
+      "balanced_accuracy": 0.5834
+    }
+  ],
+  "in_domain_scores": [
+    {
+      "query": "Should I carry an umbrella in Mumbai tomorrow?",
+      "expected_id": "bench-weather",
+      "matched_id": "bench-weather",
+      "score": 0.0702
+    },
+    {
+      "query": "What is the temperature outside in Tokyo?",
+      "expected_id": "bench-weather",
+      "matched_id": "bench-weather",
+      "score": 0.2266
+    },
+    {
+      "query": "Convert 250 dollars to euros",
+      "expected_id": "bench-forex",
+      "matched_id": "bench-forex",
+      "score": 0.4452
+    },
+    {
+      "query": "Exchange rate between British pounds and Indian rupees",
+      "expected_id": "bench-forex",
+      "matched_id": "bench-forex",
+      "score": 0.3528
+    },
+    {
+      "query": "How much is Ethereum trading for right now?",
+      "expected_id": "bench-crypto",
+      "matched_id": "bench-crypto",
+      "score": 0.3398
+    },
+    {
+      "query": "Check current Bitcoin market price",
+      "expected_id": "bench-crypto",
+      "matched_id": "bench-crypto",
+      "score": 0.3715
+    },
+    {
+      "query": "Turn this paragraph from French into Japanese",
+      "expected_id": "bench-translate",
+      "matched_id": "bench-translate",
+      "score": 0.3336
+    },
+    {
+      "query": "Write a PostgreSQL query to count active users",
+      "expected_id": "bench-sql",
+      "matched_id": "bench-sql",
+      "score": 0.167
+    },
+    {
+      "query": "Book a 30-minute team sync on Tuesday morning",
+      "expected_id": "bench-calendar",
+      "matched_id": "bench-calendar",
+      "score": 0.3148
+    },
+    {
+      "query": "Pull the line-item table out of this scanned invoice PDF",
+      "expected_id": "bench-pdf",
+      "matched_id": "bench-pdf",
+      "score": 0.5336
+    },
+    {
+      "query": "Inspect this Python pull request diff for bugs",
+      "expected_id": "bench-git",
+      "matched_id": "bench-git",
+      "score": 0.5136
+    },
+    {
+      "query": "Check humidity and wind conditions for London",
+      "expected_id": "bench-weather",
+      "matched_id": "bench-weather",
+      "score": 0.2853
+    }
+  ],
+  "ood_scores": [
+    {
+      "query": "Bake a chocolate sourdough cake at 180 degrees",
+      "nearest_id": "bench-weather",
+      "score": 0.0617
+    },
+    {
+      "query": "Book a dentist appointment for root canal surgery",
+      "nearest_id": "bench-calendar",
+      "score": 0.142
+    },
+    {
+      "query": "Tune an acoustic guitar to drop D",
+      "nearest_id": "bench-git",
+      "score": 0.0266
+    },
+    {
+      "query": "How to train a golden retriever puppy to sit",
+      "nearest_id": "bench-calendar",
+      "score": 0.083
+    },
+    {
+      "query": "Best fertilizer for growing tomatoes indoors",
+      "nearest_id": "bench-sql",
+      "score": -0.0092
+    },
+    {
+      "query": "Replace the brake pads on a 2018 Honda Civic",
+      "nearest_id": "bench-calendar",
+      "score": 0.1234
+    },
+    {
+      "query": "Rules for playing competitive badminton doubles",
+      "nearest_id": "bench-calendar",
+      "score": 0.0427
+    },
+    {
+      "query": "Recommend a skincare routine for dry winter skin",
+      "nearest_id": "bench-weather",
+      "score": 0.1821
+    },
+    {
+      "query": "Fix a squeaky wooden door hinge with oil",
+      "nearest_id": "bench-weather",
+      "score": -0.0024
+    },
+    {
+      "query": "How to fold an origami paper crane",
+      "nearest_id": "bench-pdf",
+      "score": 0.0662
+    },
+    {
+      "query": "History of medieval European castle architecture",
+      "nearest_id": "bench-pdf",
+      "score": 0.0875
+    },
+    {
+      "query": "Brewing espresso with a manual lever machine",
+      "nearest_id": "bench-translate",
+      "score": 0.0585
+    }
+  ]
+}

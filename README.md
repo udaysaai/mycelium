@@ -170,6 +170,8 @@ Mycelium natively bridges with **Anthropic's Model Context Protocol (MCP)**, res
 
 ```python
 from examples.integrations.anthropic_mcp_bridge import MyceliumMCPBridge
+from mycelium.integrations.a2a import a2a_to_mycelium_payload
+from mycelium.integrations.mcp_manifest import build_pinned_manifest, verify_manifest_hash
 
 bridge = MyceliumMCPBridge()
 
@@ -179,7 +181,19 @@ res = bridge.dispatch_mcp_call("What is the temperature and humidity right now?"
 # 2. Mutating action -> Intercepted and quarantined by HOL Guard
 res = bridge.dispatch_mcp_call("Please transfer 250 dollars to contractor wallet", mcp_tools)
 # Result: ⚠️ HOL GUARD TRIGGERED -> Human authorization required before execution
+
+# 3. Google A2A AgentCard ingestion & canonical SHA-256 MCP manifest pinning (v0.4.0)
+payload = a2a_to_mycelium_payload(a2a_agent_card)
+pinned = build_pinned_manifest("ledger-mcp", "0.4.0", mcp_tools)
+assert verify_manifest_hash(pinned, pinned["content_hash"])
 ```
+
+### 🎯 Calibrated Out-of-Domain Abstention (v0.4.0)
+
+In `benchmarks/abstention_eval.py` (8 domain agents, 12 paraphrased in-domain queries, 12 out-of-domain queries, `11.28 ms` average query latency):
+- At `min_score=0.15`: `11/12` (`91.7%`) in-domain top-1 accuracy and `11/12` (`91.7%`) out-of-domain abstention.
+- At `min_score=0.25`: `9/12` (`75.0%`) in-domain top-1 accuracy and `12/12` out-of-domain queries abstained (`status: "abstained"`, `agents: []`).
+- At `min_score=0.35`: `5/12` (`41.7%`) in-domain top-1 accuracy and `12/12` out-of-domain queries abstained.
 
 ## 🏗️ Protocol Architecture & Topology
 
@@ -228,8 +242,9 @@ https://github.com/user-attachments/assets/2a228337-80f5-479d-8b03-02597ccdc5ef
 
 ## 📢 Latest Updates & Changelog
 
+- **December 2026**: 🚀 **v0.4.0 Release** — Explicit out-of-domain abstention calibration (`min_score` + `benchmarks/abstention_eval.py`), Google A2A `AgentCard` ingestion (`mycelium/integrations/a2a.py`), canonical SHA-256 MCP manifest pinning (`mycelium/integrations/mcp_manifest.py`), and live SQLite `AgentDB.update_stats` + `TrustEngine` persistence wiring.
 - **October 2026**: 🛡️ Security hardening — HOL Guard integration, OWASP ASI02/ASI03 architectural mitigations, and SQLite database persistence.
-- **August 2026**: ⚡ v0.3.0 Release — Enterprise security layer (`X-Mycelium-API-Key` & HMAC-SHA256 signing), JavaScript/TypeScript SDK (`mycelium-js`), LangChain adapter, and live WebSocket streaming.
+- **August 2026**: ⚡ v0.3.0 Release — Security layer (`X-Mycelium-API-Key` & HMAC-SHA256 signing), JavaScript/TypeScript SDK (`mycelium-js`), LangChain adapter, and live WebSocket streaming.
 - **May 2026**: 🧠 v0.2.0 Release — Sub-10ms local vector-mesh semantic discovery (ChromaDB + `all-MiniLM-L6-v2`) and 100k agent benchmark audit.
 - **April 2026**: 🍄 v0.1.0 Release — Core agent networking protocol, Pydantic message envelopes, and direct messaging relay.
 
@@ -239,9 +254,9 @@ https://github.com/user-attachments/assets/2a228337-80f5-479d-8b03-02597ccdc5ef
 
 - [x] **v0.1.0** — Core Networking Protocol & Direct Messaging Relay.
 - [x] **v0.2.0** — Local Vector-Mesh Semantic Discovery (ChromaDB + embeddings).
-- [x] **v0.3.0 (Current)** — Enterprise Security Layer (API Keys + HMAC Signing), JavaScript SDK (`mycelium-js`), LangChain Integration, Live WebSocket Nervous System.
-- [ ] **v0.4.0** — Multi-Region Registry Federation & Distributed Edge Consensus.
-- [ ] **v1.0.0** — On-Chain Agent Identity Verification & Automated Trust Settlements.
+- [x] **v0.3.0** — Security Layer (API Keys + HMAC Signing), JavaScript SDK (`mycelium-js`), LangChain Integration, Live WebSocket Nervous System.
+- [x] **v0.4.0 (Current)** — Out-of-Domain Abstention Calibration, Google A2A `AgentCard` Ingestion, Hash-Pinned MCP Manifests, and SQLite `TrustEngine` Persistence.
+- [ ] **v1.0.0** — Multi-Region Registry Federation & Automated Trust Settlements.
 
 ---
 

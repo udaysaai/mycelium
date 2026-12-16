@@ -12,6 +12,7 @@ from security.auth import verify_api_key
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from server.models.database import AgentDB, init_db
+from trust.engine import TrustEngine, TrustRecord
 
 # ============================================================
 # GLOBALS
@@ -21,6 +22,7 @@ agents_db: dict[str, dict] = {}
 messages_queue: list[dict] = []
 semantic_engine = None
 SEMANTIC_ENABLED = False
+trust_engine = TrustEngine()
 
 # Query result cache
 _query_cache: dict[str, list] = {}
@@ -57,17 +59,32 @@ ws_manager = ConnectionManager()
 # CACHE HELPERS
 # ============================================================
 
-def cache_get(query: str, limit: int) -> list | None:
-    key = f"{query.lower().strip()}:{limit}"
+def cache_get(
+    query: str,
+    limit: int,
+    min_score: float = 0.0,
+    min_trust: float = 0.0,
+    capability: Optional[str] = None,
+    tags: Optional[str] = None,
+) -> list | None:
+    key = f"{query.lower().strip()}:{limit}:{min_score}:{min_trust}:{capability or ''}:{tags or ''}"
     return _query_cache.get(key)
 
 
-def cache_set(query: str, limit: int, results: list):
+def cache_set(
+    query: str,
+    limit: int,
+    results: list,
+    min_score: float = 0.0,
+    min_trust: float = 0.0,
+    capability: Optional[str] = None,
+    tags: Optional[str] = None,
+):
     global _query_cache
     if len(_query_cache) >= _CACHE_MAX_SIZE:
         oldest_key = next(iter(_query_cache))
         del _query_cache[oldest_key]
-    key = f"{query.lower().strip()}:{limit}"
+    key = f"{query.lower().strip()}:{limit}:{min_score}:{min_trust}:{capability or ''}:{tags or ''}"
     _query_cache[key] = results
 
 
@@ -87,15 +104,16 @@ async def lifespan(app: FastAPI):
 
     print("\n🍄 Starting Mycelium Registry Server...\n")
 
-    try:
-        from mycelium.discovery.semantic import SemanticSearchEngine
-        semantic_engine = SemanticSearchEngine()
-        SEMANTIC_ENABLED = True
-        print("✅ Semantic search enabled (ChromaDB)")
-    except Exception as e:
-        semantic_engine = None
-        SEMANTIC_ENABLED = False
-        print(f"⚠️ Semantic search disabled: {e}")
+    if semantic_engine is None:
+        try:
+            from mycelium.discovery.semantic import SemanticSearchEngine
+            semantic_engine = SemanticSearchEngine()
+            SEMANTIC_ENABLED = True
+            print("✅ Semantic search enabled (ChromaDB)")
+        except Exception as e:
+            semantic_engine = None
+            SEMANTIC_ENABLED = False
+            print(f"⚠️ Semantic search disabled: {e}")
 
     # Restore agents from persistent SQLite storage
     # Restore agents from persistent SQLite storage
@@ -265,11 +283,18 @@ async def discover_alias(
     capability: Optional[str] = Query(default=None),
     tags: Optional[str] = Query(default=None),
     min_trust: float = Query(default=0.0),
+    min_score: float = Query(default=0.20, ge=0.0, le=1.0),
     limit: int = Query(default=10, le=50),
     semantic: bool = Query(default=True),
 ):
     return await discover_agents(
-        q=q, capability=capability, tags=tags, min_trust=min_trust, limit=limit, semantic=semantic
+        q=q,
+        capability=capability,
+        tags=tags,
+        min_trust=min_trust,
+        min_score=min_score,
+        limit=limit,
+        semantic=semantic,
     )
 
 @app.get("/api/v1/discover", include_in_schema=False)
@@ -303,10 +328,19 @@ async def discover_agents(
     if semantic and SEMANTIC_ENABLED and semantic_engine:
 
         # Check cache first
-        cached = cache_get(q, limit)
+        cached = cache_get(
+            q,
+            limit,
+            min_score=min_score,
+            min_trust=min_trust,
+            capability=capability,
+            tags=tags,
+        )
         if cached is not None:
             return {
                 "query": q,
+                "status": "matched" if cached else "abstained",
+                "abstained": len(cached) == 0,
                 "search_type": "semantic_v2_cached",
                 "agents": cached[:limit],
                 "total_results": len(cached),
@@ -353,14 +387,14 @@ async def discover_agents(
             )
             results.append(agent_data)
 
-        # Store in cache
-        # Abstention Check: Agar confidence threshold se kam hai toh abstain karo
-        if not results or (results and results[0].get("_similarity_score", 0.0) < min_score):
-            best_score = results[0].get("_similarity_score", 0.0) if results else 0.0
+        # Abstention Check: return explicit abstention when top score < min_score
+        best_score = results[0].get("_similarity_score", 0.0) if results else 0.0
+        if not results or (min_score > 0.0 and best_score < min_score):
             return {
                 "query": q,
                 "status": "abstained",
-                "reason": "below_confidence_threshold",
+                "abstained": True,
+                "reason": "below_confidence_threshold" if results else "no_matching_agents",
                 "threshold": min_score,
                 "top_similarity": best_score,
                 "search_type": "semantic_v2",
@@ -370,12 +404,24 @@ async def discover_agents(
                 "cache_hit": False,
             }
 
+        if min_score > 0.0:
+            results = [r for r in results if r.get("_similarity_score", 0.0) >= min_score]
+
         # Store in cache
-        cache_set(q, limit, results)
+        cache_set(
+            q,
+            limit,
+            results,
+            min_score=min_score,
+            min_trust=min_trust,
+            capability=capability,
+            tags=tags,
+        )
 
         return {
             "query": q,
-            "status": "routed",
+            "status": "matched",
+            "abstained": False,
             "search_type": "semantic_v2",
             "agents": results[:limit],
             "total_results": len(results),
@@ -388,6 +434,7 @@ async def discover_agents(
     # ============================================
     results = []
     query_lower = q.lower()
+    query_words = [w for w in query_lower.split() if len(w) >= 3]
     tag_list = [t.strip() for t in tags.split(",")] \
         if tags else []
 
@@ -401,7 +448,7 @@ async def discover_agents(
             t.lower() for t in agent_data.get("tags", [])
         ]
 
-        for word in query_lower.split():
+        for word in query_words:
             if word in name_lower:
                 score += 3.0
             if word in desc_lower:
@@ -416,7 +463,7 @@ async def discover_agents(
             if capability and capability.lower() == cap_name:
                 score += 5.0
 
-            for word in query_lower.split():
+            for word in query_words:
                 if word in cap_name:
                     score += 3.0
                 if word in cap_desc:
@@ -430,9 +477,8 @@ async def discover_agents(
         if agent_trust < min_trust:
             continue
 
-        score += agent_trust * 0.5
-
         if score > 0:
+            score += agent_trust * 0.5
             results.append((score, agent_data))
 
     results.sort(key=lambda x: x[0], reverse=True)
@@ -440,6 +486,8 @@ async def discover_agents(
 
     return {
         "query": q,
+        "status": "matched" if final else "abstained",
+        "abstained": len(final) == 0,
         "search_type": "keyword_v1",
         "agents": final,
         "total_results": len(final),
@@ -497,11 +545,13 @@ async def send_message(message: MessageRequest):
     import httpx
 
     try:
+        relay_t0 = time.perf_counter()
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
                 f"{target_endpoint}/mycelium/handle",
                 json=message.model_dump(),
             )
+            relay_ms = (time.perf_counter() - relay_t0) * 1000
 
             if response.status_code == 200:
                 response_data = response.json()
@@ -513,9 +563,39 @@ async def send_message(message: MessageRequest):
                         "total_requests_served", 0
                     ) + 1
                 )
-                agents_db[to_agent_id]["last_seen"] = (
-                    datetime.now(timezone.utc).isoformat()
+                now_iso = datetime.now(timezone.utc).isoformat()
+                agents_db[to_agent_id]["last_seen"] = now_iso
+
+                AgentDB.update_stats(
+                    to_agent_id,
+                    agents_db[to_agent_id]["total_requests_served"],
+                    now_iso,
                 )
+
+                trust_engine.record_interaction(
+                    TrustRecord(
+                        from_agent=message.envelope.get("from_agent", "unknown"),
+                        to_agent=to_agent_id,
+                        capability_used=message.payload.get("capability", "direct"),
+                        success=True,
+                        response_time_ms=round(relay_ms, 2),
+                    )
+                )
+                reg_raw = agents_db[to_agent_id].get("registered_at")
+                try:
+                    reg_dt = (
+                        datetime.fromisoformat(reg_raw)
+                        if reg_raw
+                        else datetime.now(timezone.utc)
+                    )
+                    if reg_dt.tzinfo is None:
+                        reg_dt = reg_dt.replace(tzinfo=timezone.utc)
+                except ValueError:
+                    reg_dt = datetime.now(timezone.utc)
+
+                trust_info = trust_engine.calculate_trust(to_agent_id, reg_dt)
+                agents_db[to_agent_id]["trust_score"] = trust_info["trust_score"]
+                AgentDB.save(agents_db[to_agent_id])
 
                 # Broadcast to UI for the live sync animation
                 await ws_manager.broadcast_json({
@@ -543,6 +623,24 @@ async def send_message(message: MessageRequest):
 # ============================================================
 # ROUTES — HEALTH & STATS
 # ============================================================
+
+@app.get("/api/v1/agents/{agent_id}/trust")
+async def get_agent_trust(agent_id: str):
+    """Return TrustEngine score and breakdown for a registered agent."""
+    if agent_id not in agents_db:
+        raise HTTPException(status_code=404, detail="Agent not found")
+    reg_raw = agents_db[agent_id].get("registered_at")
+    try:
+        reg_dt = datetime.fromisoformat(reg_raw) if reg_raw else datetime.now(timezone.utc)
+        if reg_dt.tzinfo is None:
+            reg_dt = reg_dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        reg_dt = datetime.now(timezone.utc)
+    return {
+        "agent_id": agent_id,
+        **trust_engine.calculate_trust(agent_id, reg_dt),
+    }
+
 
 @app.get("/")
 async def root():

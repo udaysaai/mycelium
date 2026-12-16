@@ -14,8 +14,13 @@ No API key needed. 100% free.
 from __future__ import annotations
 
 import json
+import os
 import time
 from typing import Optional
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
 
 try:
     import chromadb
@@ -156,6 +161,7 @@ class SemanticSearchEngine:
         limit: int = 10,
         min_trust: float = 0.0,
         status_filter: Optional[str] = None,
+        min_score: float = 0.0,
     ) -> list[dict]:
         
         """
@@ -166,6 +172,7 @@ class SemanticSearchEngine:
             limit: Max results to return
             min_trust: Minimum trust score filter
             status_filter: Filter by status ("online", etc.)
+            min_score: Minimum similarity threshold (0.0 disables filtering)
         
         Returns:
             List of dicts with agent_id and similarity score
@@ -237,6 +244,12 @@ class SemanticSearchEngine:
                 key=lambda x: x["similarity_score"],
                 reverse=True,
             )
+
+            if min_score > 0.0:
+                matches = [
+                    m for m in matches
+                    if m["similarity_score"] >= min_score
+                ]
 
             return matches
 
