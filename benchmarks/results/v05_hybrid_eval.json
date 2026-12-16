@@ -1,0 +1,77 @@
+{
+  "version": "0.5.0",
+  "corpus_base_agents": 100000,
+  "exact_id_stress_agents": 20,
+  "family_queries_evaluated": 441,
+  "exact_id_queries_evaluated": 20,
+  "index_build_stats": {
+    "torch_index_build_s": 0.0,
+    "onnx_index_build_s": 0.0
+  },
+  "results": [
+    {
+      "mode": "torch_dense",
+      "corpus_size": 100020,
+      "family_queries": 441,
+      "top1_family_pct": 74.4,
+      "top3_family_pct": 74.4,
+      "family_mrr": 0.744,
+      "avg_cold_latency_ms": 16.75,
+      "p95_latency_ms": 25.82,
+      "exact_id_stress_queries": 20,
+      "exact_id_top1_hits": 3,
+      "exact_id_top1_pct": 15.0,
+      "exact_id_avg_latency_ms": 14.93,
+      "concurrent_rps": 75.69,
+      "peak_rss_mb": 902.3
+    },
+    {
+      "mode": "onnx_dense",
+      "corpus_size": 100020,
+      "family_queries": 441,
+      "top1_family_pct": 68.0,
+      "top3_family_pct": 68.5,
+      "family_mrr": 0.683,
+      "avg_cold_latency_ms": 6.36,
+      "p95_latency_ms": 11.71,
+      "exact_id_stress_queries": 20,
+      "exact_id_top1_hits": 4,
+      "exact_id_top1_pct": 20.0,
+      "exact_id_avg_latency_ms": 5.69,
+      "concurrent_rps": 602.63,
+      "peak_rss_mb": 896.36
+    },
+    {
+      "mode": "hybrid_rrf",
+      "corpus_size": 100020,
+      "family_queries": 441,
+      "top1_family_pct": 67.6,
+      "top3_family_pct": 76.4,
+      "family_mrr": 0.72,
+      "avg_cold_latency_ms": 174.5,
+      "p95_latency_ms": 611.08,
+      "exact_id_stress_queries": 20,
+      "exact_id_top1_hits": 20,
+      "exact_id_top1_pct": 100.0,
+      "exact_id_avg_latency_ms": 12.59,
+      "concurrent_rps": 6.37,
+      "peak_rss_mb": 1404.24
+    },
+    {
+      "mode": "hybrid_rerank",
+      "corpus_size": 100020,
+      "family_queries": 441,
+      "top1_family_pct": 70.7,
+      "top3_family_pct": 76.9,
+      "family_mrr": 0.735,
+      "avg_cold_latency_ms": 159.13,
+      "p95_latency_ms": 577.14,
+      "exact_id_stress_queries": 20,
+      "exact_id_top1_hits": 20,
+      "exact_id_top1_pct": 100.0,
+      "exact_id_avg_latency_ms": 21.93,
+      "concurrent_rps": 8.3,
+      "peak_rss_mb": 1425.12
+    }
+  ]
+}
