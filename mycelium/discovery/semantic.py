@@ -18,6 +18,8 @@ import os
 import time
 from typing import Optional
 
+from mycelium.discovery.hybrid import SparseInvertedIndex
+
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
@@ -75,6 +77,9 @@ class SemanticSearchEngine:
                 metadata={"hnsw:space": "cosine"},
             )
 
+        # Synchronized sparse inverted BM25 index
+        self.sparse_index = SparseInvertedIndex()
+
     def _build_agent_text(self, agent: dict) -> str:
         """
         Build a rich text representation of an agent
@@ -125,6 +130,17 @@ class SemanticSearchEngine:
         # Build rich text for embedding
         agent_text = self._build_agent_text(agent)
 
+        # Synchronize sparse inverted index
+        self.sparse_index.index(
+            agent_id,
+            agent_text,
+            metadata={
+                "name": agent.get("name", ""),
+                "status": agent.get("status", "offline"),
+                "trust_score": float(agent.get("trust_score", 0.0)),
+            },
+        )
+
         # Create embedding
         embedding = self.model.encode(
             agent_text
@@ -150,6 +166,7 @@ class SemanticSearchEngine:
 
     def remove_agent(self, agent_id: str) -> None:
         """Remove an agent from the index."""
+        self.sparse_index.remove(agent_id)
         try:
             self.collection.delete(ids=[agent_id])
         except Exception:
