@@ -184,7 +184,8 @@ function initCodeTabs() {
   const tabButtons = document.querySelectorAll('.code-tab-btn');
   const snippets = {
     python: document.getElementById('snippet-python'),
-    typescript: document.getElementById('snippet-typescript')
+    typescript: document.getElementById('snippet-typescript'),
+    mcp: document.getElementById('snippet-mcp')
   };
   const copyBtn = document.getElementById('code-copy-btn');
   const copyText = document.getElementById('code-copy-text');

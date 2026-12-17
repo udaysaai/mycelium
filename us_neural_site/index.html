@@ -48,8 +48,8 @@
 
       <a href="download.html" class="nav-cta-btn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span class="cta-text-full">Download MAC v0.7</span>
-        <span class="cta-text-short">Download</span>
+        <span class="cta-text-full">Download MAC v0.8.0</span>
+        <span class="cta-text-short">v0.8.0</span>
       </a>
     </div>
   </header>
@@ -74,12 +74,12 @@
         <div class="hero-actions">
           <a href="download.html" class="btn-primary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Download MAC Desktop (.exe)</span>
+            <span>Download MAC v0.8.0 (.exe)</span>
           </a>
 
           <div class="cli-pill-wrap">
             <span class="cli-prefix">$</span>
-            <span class="cli-text" id="cli-cmd">pip install mycelium-agents</span>
+            <span class="cli-text" id="cli-cmd">pip install mycelium-agents==0.5.0</span>
             <button class="cli-copy-btn" id="cli-copy" aria-label="Copy install command">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               <span id="cli-copy-label">Copy</span>
@@ -90,10 +90,10 @@
         <!-- Telemetry Strip -->
         <div class="telemetry-strip">
           <div class="telemetry-cell">
-            <div class="telemetry-label">Intent Discovery Latency</div>
+            <div class="telemetry-label">ONNX INT8 Discovery (100k)</div>
             <div class="telemetry-val">
               <span class="telemetry-dot cyan"></span>
-              <span>9.56 ms cold / 0.08 ms warm</span>
+              <span>6.36 ms cold / 602.6 req/s</span>
             </div>
           </div>
           <div class="telemetry-cell">
@@ -104,17 +104,17 @@
             </div>
           </div>
           <div class="telemetry-cell">
-            <div class="telemetry-label">Ledger Balance Math</div>
+            <div class="telemetry-label">Ledger Balance &amp; Date Audit</div>
             <div class="telemetry-val">
               <span class="telemetry-dot emerald"></span>
-              <span>decimal.Decimal 0-drift</span>
+              <span>decimal.Decimal + Provenance UI</span>
             </div>
           </div>
           <div class="telemetry-cell">
             <div class="telemetry-label">Automated Verification</div>
             <div class="telemetry-val">
               <span class="telemetry-dot amber"></span>
-              <span>199 / 199 tests passing</span>
+              <span>205 / 205 tests &bull; 20 / 20 killed</span>
             </div>
           </div>
         </div>
@@ -124,10 +124,10 @@
     <!-- Layer 01: MAC Execution Plane & Deterministic Runtime -->
     <section class="section" id="mac">
       <div class="container">
-        <span class="section-tag tag-mac"><span class="telemetry-dot violet"></span>Layer 01 // Execution Plane &bull; MAC Governed Runtime</span>
-        <h2 class="section-title">MAC: <span class="gradient-text-violet">Deterministic Governor</span> for Autonomous Desktop Workflows</h2>
+        <span class="section-tag tag-mac"><span class="telemetry-dot violet"></span>Layer 01 // Execution Plane &bull; MAC v0.8.0 Governed Runtime</span>
+        <h2 class="section-title">MAC v0.8.0: <span class="gradient-text-violet">Deterministic Governor</span> for Autonomous Desktop Workflows</h2>
         <p class="section-subtitle">
-          Built for enterprise and public-sector operations where hallucinations, rogue tool executions, and unverified data writes are unacceptable failure modes.
+          Built for mission-critical and public-sector operations where rogue tool mutations, unverified data writes, and silent parser guesswork are unacceptable failure modes. Now integrates live Mycelium v0.5.0 discovery gating and full date-inference audit provenance.
         </p>
 
         <!-- 4 Architecture Pillars -->
@@ -146,15 +146,15 @@
           </div>
 
           <div class="arch-card card-accent-amber">
-            <div class="arch-num">02 / ACCESS CONTROL</div>
-            <h3 class="arch-card-title">Tiered Capability Gate (T0 / T1 / T2)</h3>
+            <div class="arch-num">02 / v0.5.0 CONVERGENCE</div>
+            <h3 class="arch-card-title">Opt-In T2 Mesh &amp; Hash Pinning</h3>
             <p class="arch-card-desc">
-              Restricts tool invocation by risk level. T0 read probes run immediately. T1 idempotent writes are rate-metered. T2 mutating calls require one-shot HMAC tokens cryptographically bound to the SHA-256 digest of the exact call parameters.
+              Wires the Desktop Settings <code>enableMyceliumDiscovery</code> toggle (OFF by default) into <code>MyceliumDiscoveryAdapter</code> with <code>hybrid=true</code> queries, calibrated abstention fallback to local 3-gram search, strict Tier <code>T2</code> quarantine for <code>federated_untrusted</code> nodes, and runtime SHA-256 <code>content_hash</code> verification.
             </p>
             <ul class="arch-tech-list">
-              <li class="arch-badge">HMAC-SHA256 Token</li>
-              <li class="arch-badge">One-Shot Nonce</li>
-              <li class="arch-badge">Parameter Digest</li>
+              <li class="arch-badge">Default Toggle: OFF</li>
+              <li class="arch-badge">Federated Tier: T2</li>
+              <li class="arch-badge">SHA-256 Hash Gate</li>
             </ul>
           </div>
 
@@ -172,14 +172,14 @@
           </div>
 
           <div class="arch-card card-accent-cyan">
-            <div class="arch-num">04 / APPLICATION</div>
-            <h3 class="arch-card-title">Public-Sector Financial Reconciliation</h3>
+            <div class="arch-num">04 / PROVENANCE UX</div>
+            <h3 class="arch-card-title">Financial Reconciliation &amp; Date Audit</h3>
             <p class="arch-card-desc">
-              A specialized engine for complex regional administration ledgers. Handles Marathi/Hindi/Devanagari tabular entries, UTR and cheque number matching, bounded subset-sum resolution for split disbursements, and automated PII redaction.
+              Deterministic <code>decimal.Decimal</code> engine for Marathi/Hindi/Devanagari ledgers, UTR matching, subset-sum batches, and PII redaction. v0.8.0 preserves exact <code>raw_date_cell</code> and <code>date_inference_reason</code> on every row and displays inline provenance pills in review tables.
             </p>
             <ul class="arch-tech-list">
-              <li class="arch-badge">Devanagari Parser</li>
-              <li class="arch-badge">Subset-Sum Engine</li>
+              <li class="arch-badge">raw_date_cell Pills</li>
+              <li class="arch-badge">Devanagari &amp; Blank Audit</li>
               <li class="arch-badge">Aadhaar/PII Redactor</li>
             </ul>
           </div>
@@ -292,8 +292,14 @@
                 <tbody>
                   <tr data-type="exception" id="row-exc-1">
                     <td><strong>Pimpalgaon Tarf</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">15th Finance Commission</span></td>
-                    <td class="col-mono">CB-2026-0814<br><span style="font-size:0.7rem;color:var(--text-muted)">14-Aug-2026</span></td>
-                    <td class="col-mono">UTR9814729104<br><span style="font-size:0.7rem;color:var(--text-muted)">17-Aug-2026 (+3d)</span></td>
+                    <td class="col-mono">
+                      CB-2026-0814<br>
+                      <span class="date-provenance-cell">
+                        <span style="font-size:0.7rem;color:var(--text-muted)">2024-12-09</span>
+                        <span class="date-provenance-pill date-provenance-normalized" title="Normalized Devanagari numerals from raw cell">raw: &#2406;&#2415;.&#2407;&#2408;.&#2408;&#2406;&#2408;&#2410;</span>
+                      </span>
+                    </td>
+                    <td class="col-mono">UTR9814729104<br><span style="font-size:0.7rem;color:var(--text-muted)">2024-12-12 (+3d)</span></td>
                     <td class="col-amount">&#8377;1,42,850.00</td>
                     <td class="col-warn-variance">&#8377;0.00 (Timing)</td>
                     <td><span class="arch-badge">RULE-DATE-LAG-03</span></td>
@@ -306,7 +312,13 @@
                   </tr>
                   <tr data-type="exception" id="row-exc-2">
                     <td><strong>Navalewadi</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">Jal Jeevan Mission</span></td>
-                    <td class="col-mono">CB-2026-0922<br><span style="font-size:0.7rem;color:var(--text-muted)">22-Sep-2026</span></td>
+                    <td class="col-mono">
+                      CB-2026-0922<br>
+                      <span class="date-provenance-cell">
+                        <span style="font-size:0.7rem;color:var(--text-muted)">2024-07-03</span>
+                        <span class="date-provenance-pill date-provenance-normalized" title="Normalized repeated separator typo from raw cell">raw: 03..07.2024</span>
+                      </span>
+                    </td>
                     <td class="col-mono">CHQ-004819<br><span style="font-size:0.7rem;color:var(--text-muted)">Split 2 disbursements</span></td>
                     <td class="col-amount">&#8377;4,80,000.00</td>
                     <td class="col-warn-variance">&#8377;0.00 (Split sum)</td>
@@ -319,8 +331,14 @@
                     </td>
                   </tr>
                   <tr data-type="exception" id="row-exc-3">
-                    <td><strong>Navalewadi</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">Gram Nidhi (ग्राम निधी)</span></td>
-                    <td class="col-mono">CB-2026-1005<br><span style="font-size:0.7rem;color:var(--text-muted)">05-Oct-2026</span></td>
+                    <td><strong>Navalewadi</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">Gram Nidhi (&#2327;&#2381;&#2352;&#2366;&#2350; &#2344;&#2367;&#2343;&#2368;)</span></td>
+                    <td class="col-mono">
+                      CB-2026-1005<br>
+                      <span class="date-provenance-cell">
+                        <span style="font-size:0.7rem;color:var(--text-muted)">2024-07-03</span>
+                        <span class="date-provenance-pill date-provenance-inherited" title="Date inherited from prior row because original cell was blank">raw: blank cell</span>
+                      </span>
+                    </td>
                     <td class="col-mono">NEFT-MAHB001928<br><span style="font-size:0.7rem;color:var(--text-muted)">Account Name Truncation</span></td>
                     <td class="col-amount">&#8377;85,300.00</td>
                     <td class="col-warn-variance">&#8377;0.00 (Fuzzy vendor)</td>
@@ -369,74 +387,143 @@
       </div>
     </section>
 
-    <!-- Layer 02: Mycelium Semantic Routing & Tool Mesh -->
+    <!-- Layer 02: Mycelium v0.5.0 Semantic Routing & Tool Mesh -->
     <section class="section" id="protocol">
       <div class="container">
-        <span class="section-tag"><span class="telemetry-dot cyan"></span>Layer 02 // Routing Fabric &bull; Mycelium Semantic Mesh</span>
-        <h2 class="section-title">Mycelium: <span class="gradient-text-cyan">Sub-10ms Tool Pre-Filtering</span> for Anthropic MCP</h2>
+        <span class="section-tag"><span class="telemetry-dot cyan"></span>Layer 02 // Routing Fabric &bull; Mycelium v0.5.0 (PyPI 0.5.0 &bull; npm 0.4.0)</span>
+        <h2 class="section-title">Mycelium v0.5.0: <span class="gradient-text-cyan">Hybrid Edge Routing</span> &amp; Zero-Trust MCP Mesh</h2>
         <p class="section-subtitle">
-          When Claude or an autonomous agent is provisioned with 50+ MCP tool servers or thousands of capabilities, prompt context saturates and cloud LLM function routing taxes execution by 2,000ms. Mycelium solves tool bloat directly on the edge.
+          When Claude or an autonomous agent connects to dozens of MCP servers, injecting every schema saturates context and cloud routing adds ~2,000ms per hop. Mycelium v0.5.0 pairs optional INT8 ONNX embeddings with BM25 Reciprocal Rank Fusion, calibrated abstention, a native <code>stdio</code> MCP server, and SHA-256 pull federation.
         </p>
 
-        <!-- Benchmark Comparison Table -->
+        <!-- v0.5.0 Shipped Capabilities Grid -->
+        <div class="arch-grid" style="margin-bottom: 40px;">
+          <div class="arch-card card-accent-cyan">
+            <div class="arch-num">01 / HYBRID RETRIEVAL</div>
+            <h3 class="arch-card-title">Sparse + Dense RRF (<code>hybrid=true</code>)</h3>
+            <p class="arch-card-desc">
+              Fuses ChromaDB HNSW vector similarity with a synchronized inverted BM25/TF-IDF index via Reciprocal Rank Fusion, solving pure-dense misses on exact API identifiers and error codes (<code>20 / 20</code> exact-ID Top-1 vs <code>3 / 20</code> for Torch dense).
+            </p>
+            <ul class="arch-tech-list">
+              <li class="arch-badge">RRF Fusion k=60</li>
+              <li class="arch-badge">20/20 Exact-ID Top-1</li>
+            </ul>
+          </div>
+
+          <div class="arch-card card-accent-emerald">
+            <div class="arch-num">02 / EDGE INFERENCE</div>
+            <h3 class="arch-card-title">Optional ONNX INT8 &amp; TinyBERT</h3>
+            <p class="arch-card-desc">
+              Install <code>pip install "mycelium-agents[onnx]"</code> for dynamic INT8 CPU embeddings (<code>6.36 ms</code> avg cold latency, <code>602.63 req/s</code> 8-thread concurrency), plus optional Stage-2 <code>ms-marco-TinyBERT-L-2-v2</code> reranking across top-5 candidates (<code>76.9%</code> Top-3 recall).
+            </p>
+            <ul class="arch-tech-list">
+              <li class="arch-badge">[onnx] Extra</li>
+              <li class="arch-badge">6.36 ms Cold INT8</li>
+              <li class="arch-badge">TinyBERT Rerank</li>
+            </ul>
+          </div>
+
+          <div class="arch-card card-accent-amber">
+            <div class="arch-num">03 / ABSTENTION &amp; MCP</div>
+            <h3 class="arch-card-title">Calibrated Abstention &amp; <code>stdio</code> MCP</h3>
+            <p class="arch-card-desc">
+              Returns <code>status: "abstained"</code> and <code>agents: []</code> when <code>min_score</code> is unmet instead of forcing irrelevant nearest neighbors. Exposes compact <code>mycelium_discover</code> and <code>mycelium_verify_manifest</code> tools over JSON-RPC 2.0 via <code>mycelium mcp</code>.
+            </p>
+            <ul class="arch-tech-list">
+              <li class="arch-badge">abstained: true</li>
+              <li class="arch-badge">mycelium mcp</li>
+              <li class="arch-badge">Prompt Sanitization</li>
+            </ul>
+          </div>
+
+          <div class="arch-card card-accent-violet">
+            <div class="arch-num">04 / FEDERATION &amp; TRUST</div>
+            <h3 class="arch-card-title">SHA-256 Pull Sync &amp; Live TrustEngine</h3>
+            <p class="arch-card-desc">
+              <code>FederationSyncer</code> pulls peer manifests with strict local anti-shadowing, SHA-256 <code>content_hash</code> verification, 64 KB response limits, and <code>origin="federated_untrusted"</code> isolation, while live relays update SQLite trust scores and stream <code>trust_updated</code> events over WebSockets.
+            </p>
+            <ul class="arch-tech-list">
+              <li class="arch-badge">Anti-Shadowing</li>
+              <li class="arch-badge">SQLite TrustEngine</li>
+              <li class="arch-badge">/ws/stream Events</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Benchmark Comparison Table (v0.5.0 Honest Evaluation) -->
         <div class="benchmark-table-wrapper" id="benchmarks">
           <table class="benchmark-table">
             <thead>
               <tr>
-                <th>Routing Architecture</th>
-                <th>Top-1 Intent Accuracy</th>
-                <th>Avg Cold Discovery Latency</th>
-                <th>P95 Latency Bound</th>
-                <th>Resource / Cost Profile</th>
+                <th>Configuration (100,020-Agent Corpus)</th>
+                <th>Family Top-1 / Top-3</th>
+                <th>Exact-ID Top-1 (20q)</th>
+                <th>Avg Cold Latency / P95</th>
+                <th>8-Thread RPS / Peak RSS</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Naive Keyword Search</strong></td>
-                <td>38.1%</td>
-                <td>46.4 ms</td>
-                <td>57.6 ms</td>
-                <td>Zero vector math &bull; Breaks on prompt drift</td>
+                <td><strong>Naive Keyword Search</strong> (v0.3.0 baseline)</td>
+                <td>38.1% / &mdash;</td>
+                <td>&mdash;</td>
+                <td>46.4 ms / 57.6 ms</td>
+                <td>Lexical only &bull; Fails on prompt drift</td>
               </tr>
               <tr>
-                <td><strong>BM25 Lexical Index</strong></td>
-                <td>40.4%</td>
-                <td>194.0 ms</td>
-                <td>247.2 ms</td>
-                <td>O(N) inverted index scan across 100k records</td>
+                <td><strong>BM25 Lexical Index</strong> (v0.3.0 baseline)</td>
+                <td>40.4% / &mdash;</td>
+                <td>&mdash;</td>
+                <td>194.0 ms / 247.2 ms</td>
+                <td>O(N) scan &bull; Breaks on synonyms</td>
+              </tr>
+              <tr>
+                <td><strong><code>torch_dense</code></strong> (MiniLM FP32)</td>
+                <td><strong>74.4%</strong> / 74.4%</td>
+                <td>3 / 20 (15.0%)</td>
+                <td>16.75 ms / 25.82 ms</td>
+                <td>75.69 req/s &bull; 902.30 MB RSS</td>
               </tr>
               <tr class="highlight-row">
                 <td>
-                  <strong>Mycelium Semantic Edge Router</strong>
-                  <span class="badge-winner">v0.3.0 Verified</span>
+                  <strong><code>onnx_dense</code></strong> (MiniLM INT8)
+                  <span class="badge-winner">Fastest v0.5.0</span>
                 </td>
-                <td><strong>70.7%</strong></td>
-                <td><strong>9.56 ms</strong></td>
-                <td><strong>11.4 ms</strong></td>
-                <td>100% CPU vector-mesh &bull; $0.00 cloud inference cost</td>
+                <td>68.0% / 68.5%</td>
+                <td>4 / 20 (20.0%)</td>
+                <td><strong>6.36 ms</strong> / <strong>11.71 ms</strong></td>
+                <td><strong>602.63 req/s</strong> &bull; <strong>896.36 MB RSS</strong></td>
               </tr>
               <tr>
-                <td><strong>Cloud LLM Function Router (e.g. GPT-4o)</strong></td>
-                <td>~78.0%</td>
-                <td>1,850.0 ms</td>
-                <td>2,400.0 ms</td>
-                <td>Cloud latency tax &bull; ~$0.015 per routing step</td>
+                <td><strong><code>hybrid_rrf</code></strong> (BM25 + ONNX INT8)</td>
+                <td>67.6% / 76.4%</td>
+                <td><strong>20 / 20</strong></td>
+                <td>174.50 ms (12.59 ms ID) / 611.08 ms</td>
+                <td>6.37 req/s &bull; 1404.24 MB RSS</td>
+              </tr>
+              <tr>
+                <td><strong><code>hybrid_rerank</code></strong> (Hybrid + TinyBERT Top-5)</td>
+                <td>70.7% / <strong>76.9%</strong></td>
+                <td><strong>20 / 20</strong></td>
+                <td>159.13 ms (21.93 ms ID) / 577.14 ms</td>
+                <td>8.30 req/s &bull; 1425.12 MB RSS</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <!-- Reconciled Harness Note -->
+        <!-- Reconciled Harness & Trade-Off Note -->
         <div class="callout-box">
-          <strong>Evaluation Harness Reconciliation:</strong> Earlier exact-keyword benchmarks yielded <strong>87.4% accuracy</strong> because query prompts reused terminology identical to capability metadata. In our audited v0.3.0 evaluation across 100,000 noisy synthetic agents, queries are strictly formulated as natural language user tasks with zero keyword overlap (e.g., <em>"how much does dollar cost in rupees"</em> &rarr; Currency Agent), achieving <strong>70.7% Top-1 accuracy</strong>—a +30.3% absolute gain over BM25 (40.4%) at 1/20th the latency.
+          <strong>Honest v0.5.0 Trade-Off Ledger (<code>benchmarks/results/v05_hybrid_eval.json</code>):</strong> Evaluated across 441 zero-overlap family queries plus 20 exact-identifier stress queries on 100,020 local synthetic agents (local CPU execution, $0.00 cloud inference cost). <strong>ONNX INT8</strong> speeds cold discovery by 2.6x over PyTorch FP32 (<code>6.36 ms</code> vs <code>16.75 ms</code>) and boosts 8-thread concurrency 8.0x to <code>602.63 req/s</code> with a &minus;6.4 pt INT8 recall trade-off. <strong>Hybrid RRF</strong> lifts exact-ID hits from <code>3/20</code> to <code>20/20</code> at pure-Python BM25 traversal cost (<code>174.50 ms</code> avg, <code>1404.24 MB</code> Peak RSS), while <strong>TinyBERT Rerank</strong> restores family recall to <code>70.7%</code> Top-1 / <code>76.9%</code> Top-3.
         </div>
 
         <!-- Code Snippet Box with Tabs -->
         <div class="code-box-wrapper">
           <div class="code-box-header">
             <div class="code-tabs">
-              <button class="code-tab-btn active" data-tab="python">Python (mycelium-agents)</button>
-              <button class="code-tab-btn" data-tab="typescript">TypeScript (mycelium-js)</button>
+              <button class="code-tab-btn active" data-tab="python">Python (mycelium-agents 0.5.0)</button>
+              <button class="code-tab-btn" data-tab="typescript">TypeScript (mycelium-js 0.4.0)</button>
+              <button class="code-tab-btn" data-tab="mcp">CLI &amp; stdio MCP</button>
             </div>
             <button class="cli-copy-btn" id="code-copy-btn">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -449,18 +536,29 @@
 
 client = NetworkClient(registry_url=<span class="token-str">"http://127.0.0.1:8000"</span>, api_key=<span class="token-str">"mycelium_secret_key_2026"</span>)
 
-<span class="token-comment"># Sub-10ms semantic vector discovery across 100k indexed tools</span>
-tools = client.discover(<span class="token-str">"Convert 100 USD to Euros"</span>, limit=<span class="token-num">1</span>, semantic=<span class="token-kw">True</span>)
-<span class="token-fn">print</span>(f<span class="token-str">"Routed to: {tools[0].name} in {tools[0]._latency_ms:.2f}ms"</span>)</code></pre>
+<span class="token-comment"># Hybrid RRF + calibrated out-of-domain abstention across 100k indexed tools</span>
+resp = client.discover(<span class="token-str">"Convert USD to INR via fx_usd_inr_v2"</span>, hybrid=<span class="token-kw">True</span>, min_score=<span class="token-num">0.35</span>, limit=<span class="token-num">3</span>)
+<span class="token-kw">if</span> resp.get(<span class="token-str">"abstained"</span>):
+    <span class="token-fn">print</span>(<span class="token-str">"No domain match (status: abstained)"</span>)
+<span class="token-kw">else</span>:
+    <span class="token-fn">print</span>(<span class="token-str">"Routed:"</span>, resp[<span class="token-str">"agents"</span>][<span class="token-num">0</span>][<span class="token-str">"agent_id"</span>])</code></pre>
 
           <!-- TypeScript Tab -->
           <pre class="code-snippet" id="snippet-typescript"><code><span class="token-kw">import</span> { MyceliumClient } <span class="token-kw">from</span> <span class="token-str">'mycelium-js'</span>;
 
 <span class="token-kw">const</span> client = <span class="token-kw">new</span> MyceliumClient({ baseUrl: <span class="token-str">'http://127.0.0.1:8000/api/v1'</span> });
 
-<span class="token-comment">// Pre-filter MCP registry down to matching intent before invoking Claude</span>
-<span class="token-kw">const</span> tool = <span class="token-kw">await</span> client.discoverTool(<span class="token-str">"What is the current spot price of Bitcoin?"</span>);
-console.log(<span class="token-str">`Discovered: ${tool.name} | Confidence: ${tool._similarity_score * 100}%`</span>);</code></pre>
+<span class="token-comment">// Pre-filter MCP registry; discoverTool() returns null when status === "abstained"</span>
+<span class="token-kw">const</span> tool = <span class="token-kw">await</span> client.discoverTool(<span class="token-str">"What is the current spot price of Bitcoin?"</span>, { minScore: <span class="token-num">0.35</span> });
+console.log(tool ? <span class="token-str">`Discovered: ${tool.agent_id}`</span> : <span class="token-str">'Abstained cleanly'</span>);</code></pre>
+
+          <!-- CLI & stdio MCP Tab -->
+          <pre class="code-snippet" id="snippet-mcp"><code><span class="token-comment"># Optional INT8 ONNX engine (stays lightweight by default)</span>
+pip install <span class="token-str">"mycelium-agents[onnx]==0.5.0"</span>
+python scripts/export_onnx_int8.py
+
+<span class="token-comment"># Launch native JSON-RPC 2.0 stdio MCP server for Claude Desktop / Cursor / MAC</span>
+mycelium mcp --registry http://127.0.0.1:8000/api/v1</code></pre>
         </div>
       </div>
     </section>
@@ -477,12 +575,12 @@ console.log(<span class="token-str">`Discovered: ${tool.name} | Confidence: ${to
         <!-- Metrics Grid -->
         <div class="stats-grid">
           <div class="stat-metric-card" style="border-top-color: var(--accent-emerald);">
-            <div class="stat-metric-val green">199 / 199</div>
-            <div class="stat-metric-label">Automated Pytest Suite Passing (Unit, multi-process boundary, and adversarial attack vectors W1–W9)</div>
+            <div class="stat-metric-val green">205 / 205</div>
+            <div class="stat-metric-label">Automated Pytest Suite Passing (Unit, split-process boundary, adversarial W1–W9, date provenance, and v0.5.0 convergence)</div>
           </div>
           <div class="stat-metric-card" style="border-top-color: var(--accent-cyan);">
             <div class="stat-metric-val cyan">20 / 20</div>
-            <div class="stat-metric-label">Security Mutations Killed (100% detection rate on policy engine and HMAC bypass mutant injection)</div>
+            <div class="stat-metric-label">Security Mutations Killed by Assertion (Two-pass suite catching all 20 verifier, policy-engine, and HMAC bypass mutants)</div>
           </div>
           <div class="stat-metric-card" style="border-top-color: var(--accent-violet);">
             <div class="stat-metric-val" style="color:var(--accent-violet-bright);text-shadow:0 0 20px var(--accent-violet-glow)">0.000 ms</div>
@@ -490,7 +588,7 @@ console.log(<span class="token-str">`Discovered: ${tool.name} | Confidence: ${to
           </div>
           <div class="stat-metric-card" style="border-top-color: var(--accent-amber);">
             <div class="stat-metric-val" style="color:var(--accent-amber-bright);text-shadow:0 0 20px var(--accent-amber-glow)">0.0%</div>
-            <div class="stat-metric-label">GIL Contention Error Rate under 100 concurrent workers sustaining burst loads</div>
+            <div class="stat-metric-label">Error Rate under 100 concurrent workers (Mycelium v0.5.0 passes 84 automated protocol/ONNX/federation/MCP tests)</div>
           </div>
         </div>
 
@@ -522,17 +620,17 @@ console.log(<span class="token-str">`Discovered: ${tool.name} | Confidence: ${to
               <span>Package Registries &amp; Distribution</span>
             </h3>
             <p class="rigor-box-text">
-              Both client runtimes are published under open MIT licenses with zero telemetry: Python SDK on PyPI (<code class="col-mono">mycelium-agents</code>) and Node/TypeScript SDK on npm (<code class="col-mono">mycelium-js</code>). Pre-built Windows binaries are signed and available on GitHub.
+              Both client runtimes are published under MIT license with zero telemetry: Python SDK on PyPI (<code class="col-mono">mycelium-agents 0.5.0</code>) and Node/TypeScript SDK on npm (<code class="col-mono">mycelium-js 0.4.0</code>). MAC Desktop <code class="col-mono">v0.8.0</code> releases and fresh-clone evidence are published on GitHub.
             </p>
             <div class="artifact-links">
               <a href="https://pypi.org/project/mycelium-agents/" target="_blank" rel="noopener noreferrer" class="artifact-link-item">
-                <span>PyPI: mycelium-agents</span>
+                <span>PyPI: mycelium-agents 0.5.0</span>
               </a>
               <a href="https://www.npmjs.com/package/mycelium-js" target="_blank" rel="noopener noreferrer" class="artifact-link-item">
-                <span>npm: mycelium-js</span>
+                <span>npm: mycelium-js 0.4.0</span>
               </a>
-              <a href="https://github.com/udaysaai/Mycelium_Agent_Coordinator_MAC" target="_blank" rel="noopener noreferrer" class="artifact-link-item">
-                <span>GitHub: MAC Desktop</span>
+              <a href="https://github.com/udaysaai/Mycelium_Agent_Coordinator_MAC/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer" class="artifact-link-item">
+                <span>GitHub: MAC v0.8.0</span>
               </a>
             </div>
           </div>
@@ -564,7 +662,7 @@ console.log(<span class="token-str">`Discovered: ${tool.name} | Confidence: ${to
             <li><a href="#mac">MAC Governed Runtime</a></li>
             <li><a href="#protocol">Mycelium Routing Mesh</a></li>
             <li><a href="#benchmarks">100k Benchmark Report</a></li>
-            <li><a href="download.html">Download MAC v0.7 (.exe)</a></li>
+            <li><a href="download.html">Download MAC v0.8.0 (.exe)</a></li>
           </ul>
         </div>
 

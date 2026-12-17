@@ -1484,7 +1484,7 @@ code, pre {
 }
 
 /* ==========================================================================
-   DEDICATED DOWNLOAD PAGE (MAC Desktop v0.7.2)
+   DEDICATED DOWNLOAD PAGE (MAC Desktop v0.8.0)
    ========================================================================== */
 
 .download-hero {
@@ -2357,4 +2357,34 @@ code, pre {
   .stat-metric-val {
     font-size: 1.9rem;
   }
+}
+
+/* Date-Inference Provenance Inline Pills (MAC v0.8.0 Mockup) */
+.date-provenance-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.date-provenance-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.66rem;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.date-provenance-normalized {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+}
+
+.date-provenance-inherited {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fde68a;
 }
