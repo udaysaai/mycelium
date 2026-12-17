@@ -1,6 +1,7 @@
 [build]
   command = "node prepare-site.js"
   publish = "us_neural_site"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../us_neural_site"
 
 [[redirects]]
   from = "/*"
